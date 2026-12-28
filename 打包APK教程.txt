@@ -1,0 +1,27 @@
+「focus」独立离线安卓 App（APK）源码工程
+
+一、工程亮点（零网址、真原生锁机）
+- 内置离线版 focus 全部 6 个模块（专注计时、学习任务、记忆闪卡、错题笔记、公式速查、12 道 HKDSE 中文卷自测）
+- 开启「极限锁屏模式」时，Kotlin 原生代码会自动触发：
+  1. Android 系统级 startLockTask() 应用固定锁机
+  2. FLAG_KEEP_SCREEN_ON 屏幕常亮
+  3. 隐藏状态栏和底部导航栏（沉浸式全黑倒计时）
+  4. 完全屏蔽返回键，必须等时间归零，或长按 5 秒 + 做对心算题才能退出
+- 已配置全尺寸 focus 桌面图标（mipmap-mdpi ~ xxxhdpi）
+
+二、怎么生成可安装的 .apk？（推荐方法一：不用装任何软件）
+
+【方法一：GitHub Actions 云端一键打包（免费、3 分钟出 APK）】
+1. 在 GitHub 注册/登录，新建一个仓库（例如 focus-app）。
+2. 把本压缩包解压后的所有文件（注意包含隐藏文件夹 .github/workflows/build-apk.yml）上传到仓库根目录。
+3. 上传完成后点击仓库顶部的「Actions」标签页，等待绿色勾号完成（约 2–3 分钟）。
+4. 点进最新的构建记录，在底部 Artifacts 里点击「focus-android-apk」下载，解压即可拿到 app-debug.apk！
+5. 把 APK 发到安卓手机点击安装即可，安装后 100% 不依赖任何网址或网络。
+
+【方法二：电脑 Android Studio 本地打包】
+1. 用 Android Studio 打开本文件夹，等待 Gradle 同步完成。
+2. 菜单栏选择 Build → Build Bundle(s) / APK(s) → Build APK(s)。
+3. 在 app/build/outputs/apk/debug/app-debug.apk 获取安装包。
+
+三、首次使用系统级锁机提醒
+在手机「设置 → 安全/更多安全设置 → 应用固定（屏幕固定）」里打开开关后，focus 就能在开启专注时真正把手机锁在倒计时界面。

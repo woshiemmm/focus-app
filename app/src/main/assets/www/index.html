@@ -1,0 +1,1787 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>focus · HKDSE 数理提分 App</title>
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="focus" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icons/favicon-64.png" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e5e9f2;
+      --text: #18202f;
+      --muted: #64748b;
+      --subtle: #94a3b8;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #a7f3d0;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+      --rose: #e11d48;
+      --rose-soft: #fff1f2;
+      --rose-border: #fecdd3;
+      --sky: #0284c7;
+      --sky-soft: #f0f9ff;
+      --radius: 16px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Layout */
+    .app-shell { min-height: 100vh; display: flex; flex-direction: column; }
+    .container { width: 100%; max-width: 1024px; margin: 0 auto; padding: 0 16px; }
+    @media (min-width: 640px) { .container { padding: 0 24px; } }
+
+    /* Header */
+    .header {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      height: 62px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 11px;
+      background: var(--primary); color: #fff;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.25);
+    }
+    .brand-title { font-size: 16px; font-weight: 700; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { font-size: 11px; color: var(--muted); margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    /* Badges & Buttons */
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge-primary { background: var(--primary-soft); color: var(--primary); }
+    .badge-emerald { background: var(--emerald-soft); color: var(--emerald); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); }
+    .badge-rose { background: var(--rose-soft); color: var(--rose); }
+    .badge-sky { background: var(--sky-soft); color: var(--sky); }
+    .badge-muted { background: #eef2f7; color: var(--muted); }
+
+    button, .btn {
+      font-family: inherit; font-size: 13px; cursor: pointer;
+      border: 1px solid transparent; background: transparent; color: var(--text);
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+    }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.72; cursor: default; transform: none; }
+
+    .btn-ghost {
+      height: 34px; padding: 0 10px; border-radius: 9px;
+      border: 1px solid var(--border); background: #fff; color: var(--muted);
+      display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 500;
+    }
+    .btn-ghost:hover { background: var(--surface-alt); color: var(--text); }
+
+    .btn-primary {
+      height: 38px; padding: 0 16px; border-radius: 11px;
+      background: var(--primary); color: #fff; font-weight: 600;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-emerald {
+      height: 38px; padding: 0 16px; border-radius: 11px;
+      background: var(--emerald); color: #fff; font-weight: 600;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+
+    .btn-soft {
+      height: 32px; padding: 0 10px; border-radius: 8px;
+      background: var(--primary-soft); border: 1px solid #c7d2fe; color: var(--primary);
+      font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .btn-soft:hover { background: #e0e7ff; }
+
+    .btn-icon {
+      width: 32px; height: 32px; border-radius: 8px;
+      display: inline-flex; align-items: center; justify-content: center; color: var(--subtle);
+    }
+    .btn-icon:hover { background: #f1f5f9; color: var(--text); }
+    .btn-icon.danger:hover { background: var(--rose-soft); color: var(--rose); }
+
+    /* Cards & Main */
+    main { flex: 1; padding: 16px 0 40px; }
+    .stack > * + * { margin-top: 16px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px;
+    }
+
+    /* Stats Strip */
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (min-width: 640px) { .stats-grid { grid-template-columns: repeat(4, 1fr); gap: 12px; } }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px 14px; display: flex; align-items: center; gap: 10px; box-shadow: var(--shadow);
+    }
+    .stat-icon {
+      width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .stat-label { font-size: 11px; color: var(--muted); }
+    .stat-val { font-size: 18px; font-weight: 700; line-height: 1.25; }
+    .stat-unit { font-size: 11px; font-weight: 400; color: var(--muted); margin-left: 2px; }
+
+    /* Tabs */
+    .tabs-bar {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 5px; display: flex; gap: 4px; overflow-x: auto; box-shadow: var(--shadow);
+      scrollbar-width: none;
+    }
+    .tabs-bar::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      flex: 1 0 auto; min-width: 78px; padding: 9px 12px; border-radius: 10px;
+      font-size: 13px; font-weight: 500; color: var(--muted);
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      white-space: nowrap;
+    }
+    .tab-btn:hover { background: #eef2f7; color: var(--text); }
+    .tab-btn.active {
+      background: var(--primary); color: #fff; font-weight: 600;
+      box-shadow: 0 3px 10px rgba(79, 70, 229, 0.24);
+    }
+
+    .hidden { display: none !important; }
+
+    /* Grids */
+    .grid-focus { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 820px) { .grid-focus { grid-template-columns: 3fr 2fr; } }
+
+    .grid-cards { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 820px) { .grid-cards { grid-template-columns: 2fr 1fr; } }
+
+    .grid-notes { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 820px) { .grid-notes { grid-template-columns: 2fr 3fr; } }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 640px) { .grid-2 { grid-template-columns: repeat(2, 1fr); } }
+
+    /* Inputs */
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%; font-family: inherit; font-size: 14px; color: var(--text);
+      background: #fff; border: 1px solid #d7dee9; border-radius: 10px;
+      padding: 8px 11px; outline: none; transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+    }
+    textarea { resize: vertical; }
+    label.field-label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+
+    /* Timer */
+    .timer-center { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 24px 18px; }
+    .segmented {
+      display: inline-flex; background: #eef2f7; padding: 4px; border-radius: 11px; gap: 3px;
+    }
+    .seg-btn {
+      padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: 500; color: var(--muted);
+    }
+    .seg-btn.active { background: #fff; color: var(--text); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .seg-btn.active.indigo { color: var(--primary); }
+    .seg-btn.active.emerald { color: var(--emerald); }
+
+    .ring-wrap { position: relative; width: 220px; height: 220px; margin: 18px 0; display: flex; align-items: center; justify-content: center; }
+    .ring-progress { transition: stroke-dashoffset 0.35s ease, stroke 0.25s ease; transform: rotate(-90deg); transform-origin: 50% 50%; }
+    .ring-inner { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .timer-digits { font-size: 50px; font-weight: 800; letter-spacing: -1px; font-variant-numeric: tabular-nums; line-height: 1.05; }
+    .timer-controls { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 18px; }
+    .circle-btn {
+      width: 44px; height: 44px; border-radius: 999px; border: 1px solid var(--border);
+      background: #fff; color: var(--muted); display: inline-flex; align-items: center; justify-content: center;
+    }
+    .circle-btn:hover { background: var(--surface-alt); color: var(--text); }
+    .dur-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; max-width: 320px; margin-top: 10px; }
+
+    /* Tasks */
+    .task-form-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    @media (min-width: 720px) {
+      .task-form-grid { grid-template-columns: 5fr 1.6fr 1.8fr 1fr 1.8fr; align-items: center; }
+    }
+    .progress-track { width: 100%; height: 8px; background: #eef2f7; border-radius: 999px; overflow: hidden; display: flex; }
+    .progress-fill { height: 100%; transition: width 0.3s ease; }
+
+    .task-item {
+      display: flex; align-items: flex-start; gap: 10px; padding: 12px;
+      border: 1px solid var(--border); border-radius: 12px; background: #fff;
+    }
+    .task-item.done { background: var(--surface-alt); }
+    .check-box {
+      width: 22px; height: 22px; border-radius: 7px; border: 1.8px solid #cbd5e1;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px;
+    }
+    .check-box.checked { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+    .task-title { font-size: 14px; font-weight: 500; word-break: break-word; }
+    .task-title.done { text-decoration: line-through; color: var(--subtle); }
+    .meta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
+
+    /* Flashcards 3D Flip */
+    .perspective { perspective: 1100px; }
+    .flip-inner {
+      position: relative; width: 100%; min-height: 270px; cursor: pointer;
+      transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-inner.is-flipped { transform: rotateY(180deg); }
+    .flip-face {
+      position: absolute; inset: 0; padding: 20px; border-radius: 16px;
+      backface-visibility: hidden; -webkit-backface-visibility: hidden;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .flip-front {
+      background: linear-gradient(135deg, #eef2ff 0%, #ffffff 55%, #f8fafc 100%);
+      border: 1px solid #c7d2fe;
+    }
+    .flip-back {
+      transform: rotateY(180deg);
+      background: linear-gradient(135deg, #ecfdf5 0%, #ffffff 55%, #f8fafc 100%);
+      border: 1px solid #a7f3d0;
+    }
+    .rate-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .rate-btn { height: 40px; border-radius: 11px; font-size: 13px; font-weight: 600; }
+    .rate-again { background: var(--rose-soft); border: 1px solid var(--rose-border); color: var(--rose); }
+    .rate-hard { background: var(--amber-soft); border: 1px solid var(--amber-border); color: var(--amber); }
+    .rate-good { background: var(--emerald-soft); border: 1px solid var(--emerald-border); color: var(--emerald); }
+
+    /* Lists & scroll */
+    .scroll-box { max-height: 360px; overflow-y: auto; padding-right: 2px; }
+    .list-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 11px 12px; border-radius: 11px; background: var(--surface-alt); border: 1px solid #edf2f7;
+    }
+    .mini-card-btn {
+      width: 100%; text-align: left; padding: 8px 10px; border-radius: 9px;
+      border: 1px solid transparent; font-size: 12px; color: var(--muted);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .mini-card-btn.active { background: var(--primary-soft); border-color: #c7d2fe; color: var(--primary); font-weight: 600; }
+    .dot { width: 8px; height: 8px; border-radius: 999px; flex-shrink: 0; }
+
+    /* Formula & Quiz */
+    .formula-box {
+      margin-top: 8px; padding: 10px 12px; border-radius: 11px;
+      background: var(--surface-alt); border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px; font-weight: 600; color: var(--text); word-break: break-word;
+    }
+    .pitfall-text { font-size: 12px; color: var(--muted); margin: 0; }
+    .pitfall-text strong { color: var(--amber); }
+
+    .quiz-opt {
+      width: 100%; text-align: left; padding: 11px 12px; border-radius: 11px;
+      border: 1px solid var(--border); background: #fff; color: var(--text);
+      display: flex; align-items: flex-start; gap: 8px; font-size: 13px;
+    }
+    .quiz-opt:hover:not(:disabled) { border-color: #a5b4fc; background: #fafbff; }
+    .quiz-opt.correct { background: var(--emerald-soft); border-color: var(--emerald); color: #065f46; font-weight: 600; }
+    .quiz-opt.wrong { background: var(--rose-soft); border-color: var(--rose); color: #9f1239; }
+    .quiz-opt.dim { background: var(--surface-alt); color: var(--subtle); }
+    .quiz-explain {
+      margin-top: 10px; padding: 12px; border-radius: 12px; font-size: 13px;
+      border: 1px solid var(--border);
+    }
+    .quiz-explain.ok { background: var(--emerald-soft); border-color: var(--emerald-border); }
+    .quiz-explain.err { background: var(--rose-soft); border-color: var(--rose-border); }
+
+    /* Modal & Toast */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 50; background: rgba(15, 23, 42, 0.45);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-card {
+      width: 100%; max-width: 420px; background: #fff; border-radius: 18px;
+      border: 1px solid var(--border); box-shadow: 0 18px 40px rgba(15,23,42,0.18); padding: 20px;
+    }
+    .toast {
+      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); z-index: 60;
+      background: #111827; color: #fff; padding: 10px 16px; border-radius: 999px;
+      font-size: 13px; box-shadow: 0 8px 24px rgba(0,0,0,0.22); white-space: nowrap;
+      max-width: 92vw; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    /* Helpers */
+    .row-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .row { display: flex; align-items: center; gap: 8px; }
+    .divider { border-top: 1px solid #eef2f7; padding-top: 14px; margin-top: 14px; }
+    .section-title { font-size: 15px; font-weight: 700; margin: 0; }
+    .sub-text { font-size: 12px; color: var(--muted); margin: 3px 0 0; }
+    .empty-state { text-align: center; padding: 32px 12px; color: var(--subtle); font-size: 13px; }
+    /* Extreme Lockdown Mode Overlay */
+    .lockdown-overlay {
+      position: fixed; inset: 0; z-index: 9999;
+      background: #000000; color: #ffffff;
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+      padding: 40px 24px 36px; user-select: none; -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+    .lockdown-overlay.violation {
+      background: radial-gradient(circle at center, #3b0a0a 0%, #000000 72%);
+    }
+    .lockdown-badge {
+      font-size: 12px; letter-spacing: 0.16em; color: rgba(255,255,255,0.52);
+      border: 1px solid rgba(255,255,255,0.18); padding: 6px 14px; border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .lockdown-timer {
+      font-size: clamp(64px, 20vw, 136px); font-weight: 800; letter-spacing: -2px;
+      font-variant-numeric: tabular-nums; line-height: 1; color: #ffffff;
+    }
+    .lockdown-sub {
+      font-size: 13px; color: rgba(255,255,255,0.45); margin-top: 14px; text-align: center;
+      max-width: 85vw;
+    }
+    .lockdown-bar-track {
+      width: min(320px, 78vw); height: 3px; background: rgba(255,255,255,0.14);
+      border-radius: 999px; overflow: hidden; margin-top: 22px;
+    }
+    .lockdown-bar-fill {
+      height: 100%; background: #ffffff; transition: width 0.35s linear;
+    }
+    .lockdown-warn {
+      margin-top: 16px; font-size: 12px; font-weight: 600; color: #f87171;
+      min-height: 18px; text-align: center;
+    }
+    .hold-unlock-btn {
+      position: relative; overflow: hidden;
+      height: 40px; padding: 0 20px; border-radius: 999px;
+      background: transparent; border: 1px solid rgba(255,255,255,0.14);
+      color: rgba(255,255,255,0.34); font-size: 11px; letter-spacing: 0.06em;
+      touch-action: none;
+    }
+    .hold-unlock-fill {
+      position: absolute; inset: 0; width: 0%; background: rgba(239,68,68,0.38);
+      pointer-events: none; transition: width 0.08s linear;
+    }
+    .hold-unlock-label { position: relative; z-index: 1; }
+    .lock-toggle-row {
+      width: 100%; max-width: 320px; margin-top: 14px; padding: 10px 12px;
+      border-radius: 12px; border: 1px solid #fecdd3; background: #fff1f2;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      text-align: left;
+    }
+    .switch-btn {
+      width: 42px; height: 24px; border-radius: 999px; background: #cbd5e1;
+      position: relative; flex-shrink: 0; transition: background 0.2s ease; padding: 0;
+    }
+    .switch-btn.on { background: #e11d48; }
+    .switch-knob {
+      width: 18px; height: 18px; border-radius: 999px; background: #fff;
+      position: absolute; top: 3px; left: 3px; transition: transform 0.2s ease;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+    }
+    .switch-btn.on .switch-knob { transform: translateX(18px); }
+    .note-ref {
+      margin-top: 8px; padding: 9px 11px; border-radius: 10px;
+      background: var(--emerald-soft); border: 1px solid var(--emerald-border);
+      font-size: 12px; color: #065f46; white-space: pre-line;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="header">
+      <div class="container header-inner">
+        <div class="brand">
+          <img src="data:image/png;base64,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" alt="focus图标" style="width:36px;height:36px;border-radius:10px;flex-shrink:0;box-shadow:0 2px 8px rgba(79,70,229,0.28)" />
+          <div style="min-width:0">
+            <div class="row" style="gap:6px">
+              <h1 class="brand-title">focus</h1>
+              <span class="badge badge-emerald" title="零外部依赖，无网络也能完整使用">离线版</span>
+            </div>
+            <p class="brand-sub" id="today-date-label">HKDSE 中文卷 · 中四上期中后（数学必修 & 物理）</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button id="btn-sound-toggle" class="btn-ghost" title="提示音开关">
+            <span id="sound-icon"></span>
+            <span id="sound-label">音效开</span>
+          </button>
+          <button id="btn-install-app" class="btn-soft" style="height:34px;border-radius:9px" title="安装到手机桌面">
+            <span>安装</span>
+          </button>
+          <button id="btn-data-modal" class="btn-ghost" title="备份与导入">
+            <span>备份</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container stack">
+      <!-- Stats Strip -->
+      <section class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon" style="background:var(--primary-soft);color:var(--primary)">⏱</div>
+          <div>
+            <div class="stat-label">今日专注</div>
+            <div class="stat-val"><span id="stat-focus-min">0</span><span class="stat-unit">分钟</span></div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:var(--emerald-soft);color:var(--emerald)">✓</div>
+          <div>
+            <div class="stat-label">已完成任务</div>
+            <div class="stat-val"><span id="stat-tasks-done">0</span><span class="stat-unit">/ <span id="stat-tasks-total">0</span></span></div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:var(--amber-soft);color:var(--amber)">▤</div>
+          <div>
+            <div class="stat-label">今日复习闪卡</div>
+            <div class="stat-val"><span id="stat-cards-reviewed">0</span><span class="stat-unit">次</span></div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:var(--rose-soft);color:var(--rose)">✎</div>
+          <div>
+            <div class="stat-label">笔记 / 错题</div>
+            <div class="stat-val"><span id="stat-notes-count">0</span><span class="stat-unit">条</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tabs -->
+      <nav class="tabs-bar" aria-label="功能导航">
+        <button data-tab="focus" class="tab-btn active">专注计时</button>
+        <button data-tab="tasks" class="tab-btn">学习任务</button>
+        <button data-tab="flashcards" class="tab-btn">记忆闪卡</button>
+        <button data-tab="notes" class="tab-btn">错题笔记</button>
+        <button data-tab="formulas" class="tab-btn">公式速查</button>
+        <button data-tab="quiz" class="tab-btn">随堂自测</button>
+      </nav>
+
+      <!-- TAB 1: Focus Timer -->
+      <section id="view-focus" class="tab-view grid-focus">
+        <div class="card timer-center">
+          <div class="segmented">
+            <button data-mode="work" class="seg-btn active indigo mode-btn">专注</button>
+            <button data-mode="short" class="seg-btn mode-btn">短休</button>
+            <button data-mode="long" class="seg-btn mode-btn">长休</button>
+          </div>
+
+          <div class="ring-wrap">
+            <svg width="220" height="220" viewBox="0 0 220 220">
+              <circle cx="110" cy="110" r="98" fill="none" stroke="#eef2f7" stroke-width="10"/>
+              <circle id="timer-ring" class="ring-progress" cx="110" cy="110" r="98" fill="none" stroke="#4f46e5" stroke-width="10" stroke-linecap="round" stroke-dasharray="615.75" stroke-dashoffset="0"/>
+            </svg>
+            <div class="ring-inner">
+              <span id="timer-mode-badge" class="badge badge-primary" style="margin-bottom:6px">深度专注</span>
+              <div id="timer-display" class="timer-digits">25:00</div>
+              <div id="timer-status-text" style="font-size:12px;color:var(--subtle);margin-top:6px">准备开始</div>
+            </div>
+          </div>
+
+          <div style="width:100%;max-width:290px">
+            <label for="focus-task-select" class="field-label">当前关联任务</label>
+            <select id="focus-task-select"><option value="">自由专注（未绑定任务）</option></select>
+          </div>
+
+          <div class="timer-controls">
+            <button id="btn-timer-reset" class="circle-btn" title="重置">↺</button>
+            <button id="btn-timer-toggle" class="btn-primary" style="height:46px;padding:0 28px;border-radius:999px;font-size:14px">
+              <span id="timer-toggle-label">开始专注</span>
+            </button>
+            <button id="btn-timer-skip" class="circle-btn" title="结束并记录">⏭</button>
+          </div>
+
+          <div class="lock-toggle-row">
+            <div>
+              <div style="font-size:12px;font-weight:700;color:#9f1239">极限锁屏模式</div>
+              <div style="font-size:11px;color:#be123c;opacity:0.85">全黑全屏只显倒计时，长按5秒+算题才能退出</div>
+            </div>
+            <button type="button" id="btn-extreme-toggle" class="switch-btn on" aria-label="极限锁屏开关">
+              <span class="switch-knob"></span>
+            </button>
+          </div>
+          <div style="width:100%;max-width:320px;margin-top:8px;font-size:11px;color:var(--subtle);line-height:1.5;text-align:left">
+            配合系统级锁机更彻底：iPhone 开启「引导式访问」（连按三下电源键），安卓开启「应用固定」，可彻底锁死退回桌面。
+          </div>
+
+          <div class="divider" style="width:100%;max-width:320px">
+            <div class="row-between" style="font-size:11px;color:var(--muted)">
+              <span>时长设置（分钟）</span>
+              <span>修改后自动重置</span>
+            </div>
+            <div class="dur-grid">
+              <label><span class="field-label">专注</span><input id="input-dur-work" type="number" min="1" max="120" value="25" style="text-align:center"/></label>
+              <label><span class="field-label">短休</span><input id="input-dur-short" type="number" min="1" max="60" value="5" style="text-align:center"/></label>
+              <label><span class="field-label">长休</span><input id="input-dur-long" type="number" min="1" max="60" value="15" style="text-align:center"/></label>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="display:flex;flex-direction:column">
+          <div class="row-between" style="margin-bottom:12px">
+            <h2 class="section-title">今日专注记录</h2>
+            <span class="badge badge-primary" id="session-count-badge">0 轮</span>
+          </div>
+          <div id="focus-log-list" class="scroll-box" style="flex:1;display:flex;flex-direction:column;gap:8px"></div>
+          <p class="divider" style="font-size:12px;color:var(--muted);margin-bottom:0">
+            建议每专注 25 分钟起身休息 5 分钟；完成 4 轮后安排一次长休息，帮助大脑巩固数理推理。
+          </p>
+        </div>
+      </section>
+
+      <!-- TAB 2: Tasks -->
+      <section id="view-tasks" class="tab-view hidden stack">
+        <div class="card">
+          <form id="task-form" class="task-form-grid">
+            <input id="task-title-input" type="text" required placeholder="输入学习任务，例如：完成直线方程练习 8 题" />
+            <select id="task-subject-input">
+              <option value="数学">数学</option>
+              <option value="物理">物理</option>
+              <option value="英语">英语</option>
+              <option value="语文">语文</option>
+              <option value="其他">其他</option>
+            </select>
+            <select id="task-priority-input">
+              <option value="high">高优先级</option>
+              <option value="medium" selected>中优先级</option>
+              <option value="low">低优先级</option>
+            </select>
+            <input id="task-est-input" type="number" min="1" max="12" value="1" title="预计番茄数" style="text-align:center" />
+            <button type="submit" class="btn-primary">+ 添加任务</button>
+          </form>
+        </div>
+
+        <div class="card stack" style="gap:14px">
+          <div class="row-between">
+            <div class="segmented">
+              <button data-task-filter="all" class="seg-btn active task-filter-btn">全部</button>
+              <button data-task-filter="active" class="seg-btn task-filter-btn">进行中</button>
+              <button data-task-filter="done" class="seg-btn task-filter-btn">已完成</button>
+            </div>
+            <div class="row">
+              <select id="task-subject-filter" style="width:auto;font-size:12px;padding:6px 10px">
+                <option value="all">全部学科</option>
+                <option value="数学">数学</option>
+                <option value="物理">物理</option>
+                <option value="英语">英语</option>
+                <option value="语文">语文</option>
+                <option value="其他">其他</option>
+              </select>
+              <button id="btn-clear-done-tasks" class="btn-ghost">清理已完成</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="row-between" style="font-size:12px;color:var(--muted);margin-bottom:6px">
+              <span>总体完成进度</span>
+              <span id="task-progress-text" style="font-weight:600;color:var(--text)">0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="task-progress-bar" class="progress-fill" style="width:0%;background:var(--emerald)"></div>
+            </div>
+          </div>
+
+          <div id="task-list" style="display:flex;flex-direction:column;gap:8px"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: Flashcards -->
+      <section id="view-flashcards" class="tab-view hidden grid-cards">
+        <div class="card stack" style="gap:14px">
+          <div class="row-between">
+            <div class="row" style="flex:1;min-width:180px">
+              <select id="deck-filter-select" style="width:auto;max-width:220px;font-size:13px;font-weight:500">
+                <option value="all">全部卡组</option>
+              </select>
+              <span id="card-index-label" style="font-size:12px;color:var(--muted);white-space:nowrap">0 / 0</span>
+            </div>
+            <div class="row">
+              <button id="btn-shuffle-cards" class="btn-ghost">打乱</button>
+              <button id="btn-open-card-modal" class="btn-primary" style="height:34px;font-size:12px">+ 新建卡片</button>
+            </div>
+          </div>
+
+          <div class="perspective">
+            <div id="flashcard-inner" class="flip-inner" role="button" tabindex="0" aria-label="点击翻转闪卡">
+              <div class="flip-face flip-front">
+                <div class="row-between">
+                  <span id="card-deck-tag" class="badge badge-primary">卡组</span>
+                  <span id="card-status-tag" class="badge badge-muted">待复习</span>
+                </div>
+                <div style="text-align:center;padding:12px 0">
+                  <div style="font-size:11px;color:var(--subtle);margin-bottom:8px">问题 / 正面</div>
+                  <h3 id="card-front-text" style="font-size:18px;font-weight:700;margin:0;line-height:1.4">点击新建卡片开始</h3>
+                </div>
+                <div style="text-align:center;font-size:11px;color:var(--subtle)">点击卡片或按空格键翻转查看答案</div>
+              </div>
+
+              <div class="flip-face flip-back">
+                <div class="row-between">
+                  <span class="badge badge-emerald">参考答案 / 解析</span>
+                  <button id="btn-delete-current-card" type="button" class="btn-icon danger" title="删除此卡">🗑</button>
+                </div>
+                <div style="text-align:center;padding:10px 0">
+                  <p id="card-back-text" style="font-size:15px;margin:0;white-space:pre-line;line-height:1.6"></p>
+                </div>
+                <div style="text-align:center;font-size:11px;color:var(--subtle)">评估你的掌握程度，安排下次复习</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="rate-grid">
+            <button data-rate="again" class="rate-btn rate-again">生疏 · 再来</button>
+            <button data-rate="hard" class="rate-btn rate-hard">模糊 · 巩固</button>
+            <button data-rate="good" class="rate-btn rate-good">掌握 · 牢记</button>
+          </div>
+
+          <div class="row-between">
+            <button id="btn-prev-card" class="btn-ghost">← 上一张</button>
+            <button id="btn-flip-card" class="btn-ghost" style="background:#111827;color:#fff;border-color:#111827">翻转卡片</button>
+            <button id="btn-next-card" class="btn-ghost">下一张 →</button>
+          </div>
+        </div>
+
+        <div class="card stack" style="gap:14px">
+          <div>
+            <h2 class="section-title" style="margin-bottom:10px">卡组掌握度</h2>
+            <div style="display:flex;flex-direction:column;gap:8px;font-size:13px">
+              <div class="row-between"><span class="row"><span class="dot" style="background:var(--emerald)"></span>已掌握</span><strong id="deck-stat-mastered">0</strong></div>
+              <div class="row-between"><span class="row"><span class="dot" style="background:var(--amber)"></span>巩固中</span><strong id="deck-stat-learning">0</strong></div>
+              <div class="row-between"><span class="row"><span class="dot" style="background:#cbd5e1"></span>待复习 / 生疏</span><strong id="deck-stat-new">0</strong></div>
+            </div>
+            <div class="progress-track" style="margin-top:12px;height:10px">
+              <div id="bar-mastered" class="progress-fill" style="width:0%;background:var(--emerald)"></div>
+              <div id="bar-learning" class="progress-fill" style="width:0%;background:#f59e0b"></div>
+            </div>
+          </div>
+
+          <div class="divider">
+            <div class="field-label" style="font-weight:600;margin-bottom:8px">当前卡组列表</div>
+            <div id="card-mini-list" class="scroll-box" style="max-height:230px;display:flex;flex-direction:column;gap:4px"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: Notes & Mistakes -->
+      <section id="view-notes" class="tab-view hidden grid-notes">
+        <div class="card">
+          <h2 class="section-title" style="margin-bottom:12px">记一笔 · 笔记 / 错题</h2>
+          <form id="note-form" class="stack" style="gap:10px">
+            <div class="grid-2" style="grid-template-columns:1fr 1fr;gap:8px">
+              <select id="note-type-input">
+                <option value="mistake">错题复盘</option>
+                <option value="note">学习笔记</option>
+              </select>
+              <select id="note-subject-input">
+                <option value="数学">数学</option>
+                <option value="物理">物理</option>
+                <option value="英语">英语</option>
+                <option value="语文">语文</option>
+                <option value="其他">其他</option>
+              </select>
+            </div>
+            <input id="note-title-input" type="text" required placeholder="标题或知识点关键词" />
+            <textarea id="note-content-input" rows="4" required placeholder="记录题目、核心概念或易错点…"></textarea>
+            <textarea id="note-reflection-input" rows="3" placeholder="正确解法 / 反思总结（选填）"></textarea>
+            <div class="row">
+              <button type="submit" class="btn-primary" style="flex:1">保存到笔记本</button>
+              <button type="button" id="btn-note-to-card" class="btn-soft" style="height:38px">+ 转闪卡</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card stack" style="gap:12px">
+          <div class="row-between">
+            <input id="note-search-input" type="text" placeholder="搜索标题、内容或学科…" style="flex:1;min-width:150px" />
+            <div class="segmented">
+              <button data-note-filter="all" class="seg-btn active note-filter-btn">全部</button>
+              <button data-note-filter="mistake" class="seg-btn note-filter-btn">错题</button>
+              <button data-note-filter="note" class="seg-btn note-filter-btn">笔记</button>
+            </div>
+          </div>
+          <div id="note-list" class="scroll-box" style="max-height:460px;display:flex;flex-direction:column;gap:10px"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: Formula Cheat Sheet -->
+      <section id="view-formulas" class="tab-view hidden stack">
+        <div class="card row-between">
+          <div>
+            <h2 class="section-title">HKDSE 中四（G10）上学期 · 核心公式与易错点</h2>
+            <p class="sub-text">数学必修 & 物理核心单元 · 离线随时查阅，一键加入闪卡</p>
+          </div>
+          <div class="segmented">
+            <button data-formula-filter="all" class="seg-btn active formula-filter-btn">全部</button>
+            <button data-formula-filter="数学" class="seg-btn formula-filter-btn">数学</button>
+            <button data-formula-filter="物理" class="seg-btn formula-filter-btn">物理</button>
+          </div>
+        </div>
+        <div id="formula-grid" class="grid-2"></div>
+      </section>
+
+      <!-- TAB 6: Quiz Practice -->
+      <section id="view-quiz" class="tab-view hidden stack">
+        <div class="card row-between">
+          <div>
+            <h2 class="section-title">HKDSE 中四上（期中后）· 随堂自测</h2>
+            <p class="sub-text">12 道中文卷高频选择题 · 答完即出解析，错题一键收录</p>
+          </div>
+          <div class="row" style="flex-wrap:wrap">
+            <div class="segmented">
+              <button data-quiz-filter="all" class="seg-btn active quiz-filter-btn">全部</button>
+              <button data-quiz-filter="数学" class="seg-btn quiz-filter-btn">数学</button>
+              <button data-quiz-filter="物理" class="seg-btn quiz-filter-btn">物理</button>
+            </div>
+            <span id="quiz-score-badge" class="badge badge-primary" style="padding:6px 10px">正确 0 / 0</span>
+            <button id="btn-quiz-reset" class="btn-ghost">↺ 重做</button>
+          </div>
+        </div>
+        <div id="quiz-container" class="stack"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal: Create Flashcard -->
+  <div id="modal-card" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="row-between" style="margin-bottom:12px">
+        <h3 class="section-title">新建记忆闪卡</h3>
+        <button id="btn-close-card-modal" class="btn-icon">✕</button>
+      </div>
+      <form id="card-form" class="stack" style="gap:10px">
+        <div>
+          <label class="field-label">卡组 / 学科</label>
+          <input id="card-deck-input" type="text" required list="deck-suggestions" placeholder="例如：数学·直线方程、物理·力和运动" />
+          <datalist id="deck-suggestions">
+            <option value="数学·二次方程与函数"></option>
+            <option value="数学·直线与多项式"></option>
+            <option value="物理·热和气体"></option>
+            <option value="物理·力和运动"></option>
+          </datalist>
+        </div>
+        <div>
+          <label class="field-label">正面（问题 / 词条）</label>
+          <textarea id="card-front-input" rows="2" required placeholder="输入你想回忆的问题"></textarea>
+        </div>
+        <div>
+          <label class="field-label">背面（答案 / 解析）</label>
+          <textarea id="card-back-input" rows="3" required placeholder="输入答案、公式或避坑提示"></textarea>
+        </div>
+        <div class="row" style="justify-content:flex-end;margin-top:4px">
+          <button type="button" id="btn-cancel-card-modal" class="btn-ghost">取消</button>
+          <button type="submit" class="btn-primary">保存卡片</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Data Backup -->
+  <div id="modal-data" class="modal-backdrop hidden">
+    <div class="modal-card stack" style="gap:12px">
+      <div class="row-between">
+        <h3 class="section-title">离线数据备份与管理</h3>
+        <button id="btn-close-data-modal" class="btn-icon">✕</button>
+      </div>
+      <p class="sub-text" style="line-height:1.6">本应用为 <strong>100% 离线单文件版本</strong>，不加载任何外部网络资源，无网或飞行模式下也能流畅使用。所有学习记录保存在你的浏览器本地，可随时导出 JSON 备份。</p>
+      <div class="grid-2" style="grid-template-columns:1fr 1fr">
+        <button id="btn-export-data" class="btn-primary">导出 JSON 备份</button>
+        <label class="btn-ghost" style="height:38px;justify-content:center;cursor:pointer;font-size:13px">
+          <span>导入备份</span>
+          <input id="input-import-file" type="file" accept=".json" class="hidden" />
+        </label>
+      </div>
+      <div class="divider row-between">
+        <span style="font-size:12px;color:var(--subtle)">恢复初始演示数据</span>
+        <button id="btn-reset-demo" style="font-size:12px;color:var(--rose);font-weight:600">重置所有数据</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Install App Guide -->
+  <div id="modal-install" class="modal-backdrop hidden">
+    <div class="modal-card stack" style="gap:12px">
+      <div class="row-between">
+        <div class="row" style="gap:8px">
+          <img src="data:image/png;base64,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" alt="focus" style="width:34px;height:34px;border-radius:9px" />
+          <div>
+            <h3 class="section-title">安装「focus」到手机</h3>
+            <div style="font-size:11px;color:var(--muted)">全屏运行 · 桌面图标 · 离线秒开</div>
+          </div>
+        </div>
+        <button id="btn-close-install-modal" class="btn-icon">✕</button>
+      </div>
+      <div id="install-native-area" class="hidden">
+        <button id="btn-trigger-install" class="btn-primary" style="width:100%">立即安装到桌面</button>
+      </div>
+      <div style="background:var(--surface-alt);border:1px solid var(--border);border-radius:12px;padding:12px;font-size:12px;color:#334155;line-height:1.65">
+        <div style="font-weight:700;margin-bottom:4px;color:var(--primary)">iPhone（Safari 浏览器）</div>
+        1. 用 Safari 打开本应用的 HTTPS 网址（详见压缩包内《安装指南.txt》）<br/>
+        2. 点击底部中央的 <strong>分享</strong> 按钮（方框加向上箭头）<br/>
+        3. 下滑点击 <strong>「添加到主屏幕」</strong> → <strong>「添加」</strong> 即可
+      </div>
+      <div style="background:var(--surface-alt);border:1px solid var(--border);border-radius:12px;padding:12px;font-size:12px;color:#334155;line-height:1.65">
+        <div style="font-weight:700;margin-bottom:4px;color:var(--emerald)">安卓手机（Chrome / Edge）</div>
+        1. 打开本应用的 HTTPS 网址<br/>
+        2. 点击右上角菜单「⋮」→ 选择 <strong>「安装应用」</strong> 或 <strong>「添加到主屏幕」</strong><br/>
+        3. 安装后即可像原生 App 一样从桌面全屏打开，断网也能用
+      </div>
+      <p style="font-size:11px;color:var(--subtle);margin:0">提示：本地直接双击打开的 HTML 文件也可完整离线学习，但浏览器只有在 HTTPS 网址下才支持弹出桌面 App 安装按钮。</p>
+    </div>
+  </div>
+
+  <!-- Extreme Lockdown Fullscreen Overlay -->
+  <div id="lockdown-overlay" class="lockdown-overlay hidden" role="dialog" aria-modal="true" aria-label="专注锁定中">
+    <div style="text-align:center">
+      <div class="lockdown-badge" id="lockdown-badge">专注锁定中 · 请勿离开</div>
+    </div>
+    <div style="text-align:center;display:flex;flex-direction:column;align-items:center">
+      <div id="lockdown-timer" class="lockdown-timer">25:00</div>
+      <div class="lockdown-bar-track"><div id="lockdown-bar-fill" class="lockdown-bar-fill" style="width:100%"></div></div>
+      <div id="lockdown-task" class="lockdown-sub"></div>
+      <div id="lockdown-warn" class="lockdown-warn"></div>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+      <button type="button" id="btn-hold-unlock" class="hold-unlock-btn">
+        <span id="hold-unlock-fill" class="hold-unlock-fill"></span>
+        <span id="hold-unlock-label" class="hold-unlock-label">长按 5 秒申请紧急解锁</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Anti-Impulse Math Challenge Modal -->
+  <div id="modal-unlock-challenge" class="modal-backdrop hidden" style="z-index:10000;background:rgba(0,0,0,0.88)">
+    <div class="modal-card stack" style="background:#111827;border-color:#374151;color:#fff;gap:12px">
+      <div style="font-size:14px;font-weight:700;color:#fca5a5">确认提前中断专注？</div>
+      <div style="font-size:12px;color:#9ca3af">先完成下面这道心算，确认你不是一时手滑想刷手机：</div>
+      <div id="unlock-math-question" style="font-size:24px;font-weight:800;text-align:center;padding:12px;background:#000;border-radius:12px;letter-spacing:1px"></div>
+      <input id="unlock-math-input" type="number" placeholder="输入答案" style="background:#1f2937;border-color:#4b5563;color:#fff;text-align:center;font-size:18px" />
+      <div class="row">
+        <button type="button" id="btn-cancel-unlock" class="btn-ghost" style="flex:1;background:#1f2937;border-color:#374151;color:#d1d5db">继续专注</button>
+        <button type="button" id="btn-confirm-unlock" class="btn-primary" style="flex:1;background:#dc2626">解锁退出</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'yanxi_study_assistant_hks4_v2';
+      const RING_CIRCUMFERENCE = 2 * Math.PI * 98;
+
+      function getTodayKey() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      const defaultCards = [
+        { id: 'c1', deck: '数学·二次方程与函数', front: '判别式 Δ = b² - 4ac 如何判断一元二次方程根的性质？', back: 'Δ > 0：两个相异实根（2 distinct real roots）\nΔ = 0：两个相等实根 / 一个重根（1 repeated real root）\nΔ < 0：没有实根（no real roots）', status: 'new', reviews: 0 },
+        { id: 'c2', deck: '数学·二次方程与函数', front: '一元二次方程 ax² + bx + c = 0 的两根之和与两根之积是什么？', back: '两根之和：α + β = -b / a\n两根之积：αβ = c / a\n易错点：记住 α + β 前面有负号，且必须先化成标准式右边等于 0！', status: 'new', reviews: 0 },
+        { id: 'c3', deck: '数学·二次方程与函数', front: '二次函数顶点式 y = a(x - h)² + k 的顶点和对称轴是什么？', back: '顶点坐标：(h, k)\n对称轴：x = h\n当 a > 0 开口向上，有最小值 k；当 a < 0 开口向下，有最大值 k。', status: 'new', reviews: 0 },
+        { id: 'c4', deck: '数学·直线与多项式', front: '两条直线斜率分别为 m₁ 和 m₂，平行和垂直的条件是什么？', back: '平行（Parallel）：m₁ = m₂（且截距不同）\n垂直（Perpendicular）：m₁ × m₂ = -1\n提示：竖直线 x = c 斜率未定义，与水平线 y = k 垂直。', status: 'new', reviews: 0 },
+        { id: 'c5', deck: '数学·直线与多项式', front: '什么是余式定理（Remainder Theorem）和因式定理（Factor Theorem）？', back: '多项式 f(x) 除以 (ax - b) 的余数是 f(b / a)。\n若 f(b / a) = 0，则 (ax - b) 是 f(x) 的因式。', status: 'new', reviews: 0 },
+        { id: 'c6', deck: '物理·热和气体', front: '比热容公式与潜热公式分别是什么？单位有何不同？', back: '升/降温：E = mcΔT（c 单位 J kg⁻¹ °C⁻¹）\n物态变化（温度不变）：E = mL（L 单位 J kg⁻¹）\n易错点：冰融化或水沸腾时温度不变，只改分子势能，必须用 E = mL。', status: 'new', reviews: 0 },
+        { id: 'c7', deck: '物理·热和气体', front: '温度（Temperature）与内能（Internal Energy）有什么区别？', back: '温度反映分子平均动能；\n内能 = 分子动能 + 分子势能之和，受质量、温度、物态共同影响。\n例如：一大桶温水的内能可能远大于一杯滚水的内能。', status: 'new', reviews: 0 },
+        { id: 'c8', deck: '物理·力和运动', front: '默写匀加速直线运动（SUVAT）的 4 条核心公式', back: '1. v = u + at\n2. s = ut + ½at²\n3. v² = u² + 2as\n4. s = ½(u + v)t\n解题前先规定正方向，把 u, v, a, s 的正负号标清楚！', status: 'new', reviews: 0 },
+        { id: 'c9', deck: '物理·力和运动', front: '在 s-t 图和 v-t 图中，斜率与面积分别代表什么物理量？', back: 's-t 图斜率 = 速度 v\nv-t 图斜率 = 加速度 a\nv-t 图与时间轴围成的面积 = 位移 s（x 轴下方为负位移）。', status: 'new', reviews: 0 },
+        { id: 'c10', deck: '物理·力和运动', front: '牛顿第二定律与第三定律最容易踩的坑是什么？', back: '第二定律 F_net = ma：F_net 必须是合外力，方向与加速度 a 一致。\n第三定律（作用力与反作用力）：大小相等、方向相反、作用在两个不同物体上，绝不能相互抵消！', status: 'new', reviews: 0 }
+      ];
+
+      const formulaBank = [
+        { id: 'f1', subject: '数学', topic: '一元二次方程', title: '求根公式', formula: 'x = (-b ± √(b² - 4ac)) / 2a', tip: '先化为 ax² + bx + c = 0，负号 b 要加括号再平方。' },
+        { id: 'f2', subject: '数学', topic: '一元二次方程', title: '判别式与根的个数', formula: 'Δ = b² - 4ac', tip: 'Δ > 0 两相异实根；Δ = 0 两相等实根；Δ < 0 无实根。注意“有实根”是 Δ ≥ 0。' },
+        { id: 'f3', subject: '数学', topic: '二次方程根与系数', title: '韦达定理（两根之和与积）', formula: 'α + β = -b/a  |  αβ = c/a', tip: '常用来求 α² + β² = (α + β)² - 2αβ。' },
+        { id: 'f4', subject: '数学', topic: '直线方程', title: '斜率公式与一般式', formula: 'm = (y₂ - y₁) / (x₂ - x₁)  |  Ax+By+C=0 斜率=-A/B', tip: '垂直条件：m₁ × m₂ = -1（取负倒数）。' },
+        { id: 'f5', subject: '数学', topic: '续多项式', title: '余式定理 & 因式定理', formula: 'f(x) ÷ (ax - b) 余数 = f(b/a)', tip: '验证因式时，代入使除式为 0 的 x 值看结果是否等于 0。' },
+        { id: 'f6', subject: '物理', topic: '热和气体', title: '比热容与热量计算', formula: 'E = mcΔT', tip: '单位统一：m 用 kg，ΔT 用 °C 或 K，E 用 J。水 c ≈ 4200 J kg⁻¹ °C⁻¹。' },
+        { id: 'f7', subject: '物理', topic: '热和气体', title: '潜热（物态变化）', formula: 'E = mL', tip: '相变过程温度不变，内能中的分子势能增加/减少。' },
+        { id: 'f8', subject: '物理', topic: '力和运动', title: '匀加速直线运动四大公式', formula: 'v = u+at | s = ut+½at² | v² = u²+2as | s = ½(u+v)t', tip: '先选正方向（如向上为正，则 g = -9.81 m s⁻²），避免正负号混淆。' },
+        { id: 'f9', subject: '物理', topic: '力和运动', title: '牛顿第二定律 & 重量', formula: 'F_net = ma  |  W = mg', tip: '画受力图只画作用在“该物体”上的力，不要画惯性力。' },
+        { id: 'f10', subject: '物理', topic: '力和运动', title: '斜面重力分解', formula: '沿斜面 = mg sinθ  |  垂直斜面 = mg cosθ', tip: '平地 θ = 0° 时 sin0° = 0，用来秒检查不会记反。' }
+      ];
+
+      const quizBank = [
+        { id: 'q1', subject: '数学', topic: '直线方程', question: '已知直线 L₁：2x - 3y + 6 = 0。若直线 L₂ 与 L₁ 垂直，则 L₂ 的斜率是多少？', options: ['2/3', '-2/3', '3/2', '-3/2'], answer: 3, explain: '化为斜截式 y = (2/3)x + 2，得 m₁ = 2/3。垂直满足 m₁ × m₂ = -1，所以 m₂ = -3/2。', pitfall: '一般式 Ax+By+C=0 斜率是 -A/B，求出后要取负倒数。' },
+        { id: 'q2', subject: '数学', topic: '续多项式·余式定理', question: '设 f(x) = x³ - 2x² + kx - 4。若 f(x) 除以 (x - 2) 的余数是 6，求 k 的值。', options: ['k = 3', 'k = 5', 'k = -5', 'k = 1'], answer: 1, explain: '余数 = f(2) = 8 - 8 + 2k - 4 = 2k - 4 = 6 ⇒ 2k = 10 ⇒ k = 5。', pitfall: '除以 (x - 2) 要代入 x = +2，不要误代 -2。' },
+        { id: 'q3', subject: '数学', topic: '续多项式·因式定理', question: '若 (x + 1) 是多项式 f(x) = 2x³ + 3x² - x + c 的因式，则 c = ？', options: ['c = -2', 'c = 2', 'c = 0', 'c = -4'], answer: 0, explain: 'f(-1) = 2(-1)³ + 3(-1)² - (-1) + c = -2 + 3 + 1 + c = 0 ⇒ c = -2。', pitfall: '注意 -(-1) = +1，负数奇次方为负、偶次方为正。' },
+        { id: 'q4', subject: '数学', topic: '指数与对数', question: '化简 log₂ 8 + log₂ 4 - log₂ 2 的值是？', options: ['3', '4', '5', '10'], answer: 1, explain: '原式 = 3 + 2 - 1 = 4，或 log₂(8 × 4 ÷ 2) = log₂ 16 = 4。', pitfall: '同底对数相加等于真数相乘，不是真数直接相加。' },
+        { id: 'q5', subject: '数学', topic: '直线方程', question: '通过点 A(1, 3) 和 B(4, -3) 的直线方程是？', options: ['2x + y - 5 = 0', '2x - y + 1 = 0', 'x + 2y - 7 = 0', '2x + y + 5 = 0'], answer: 0, explain: '斜率 m = (-3 - 3)/(4 - 1) = -2，代入 y - 3 = -2(x - 1) 得 2x + y - 5 = 0。', pitfall: '选择题可把 A、B 两点代回选项秒验证。' },
+        { id: 'q6', subject: '数学', topic: '二次方程衔接', question: '若一元二次方程 x² - 6x + p = 0 有两个相异实根，求 p 的取值范围。', options: ['p ≤ 9', 'p < 9', 'p > 9', 'p ≥ 9'], answer: 1, explain: '两相异实根 ⇒ Δ = (-6)² - 4p > 0 ⇒ 36 - 4p > 0 ⇒ p < 9。', pitfall: '“相异实根”用严格 > 号，“有实根”才用 ≥。' },
+        { id: 'q7', subject: '物理', topic: '匀加速直线运动', question: '静止小车以 2 m s⁻² 的恒定加速度直线行驶 5 s，位移是多少？', options: ['10 m', '20 m', '25 m', '50 m'], answer: 2, explain: 's = ut + ½at² = 0 + ½ × 2 × 5² = 25 m。', pitfall: '切勿漏掉 ½ 或忘记对时间 t 平方。' },
+        { id: 'q8', subject: '物理', topic: 'v-t 图像', question: '物体从静止开始 0–4 s 匀加速至 8 m s⁻¹，4–10 s 匀速 8 m s⁻¹。0–10 s 总位移是？', options: ['48 m', '56 m', '64 m', '80 m'], answer: 2, explain: '面积 = 三角形 + 矩形 = ½×4×8 + (10-4)×8 = 16 + 48 = 64 m。', pitfall: '后半段时间间隔是 10 - 4 = 6 s，不是 10 s。' },
+        { id: 'q9', subject: '物理', topic: '牛顿第二定律', question: '2 kg 木块在水平面受 10 N 拉力和 4 N 摩擦力，加速度是多少？', options: ['2 m s⁻²', '3 m s⁻²', '5 m s⁻²', '7 m s⁻²'], answer: 1, explain: 'F_net = 10 - 4 = 6 N，a = F_net / m = 6 / 2 = 3 m s⁻²。', pitfall: 'F_net 必须是合外力，不能直接用 10 N 除以 2 kg。' },
+        { id: 'q10', subject: '物理', topic: '牛顿第三定律', question: '书本静止放在桌面上，哪一对力是“作用力与反作用力”？', options: ['书本的重力 与 桌面对书本的支持力', '书本对桌面的压力 与 桌面对书本的支持力', '书本的重力 与 桌面对书本的摩擦力', '地面对桌子的支持力 与 书本的重力'], answer: 1, explain: '作用力与反作用力必须作用在两个不同物体上：书压桌面 与 桌面托书。', pitfall: '重力与支持力都作用在书本同一物体上，属于二力平衡。' },
+        { id: 'q11', subject: '物理', topic: '力的分解·斜面', question: '4 kg 箱子置于倾角 30° 斜面上（g = 9.81 m s⁻²），重力沿斜面向下分力是？', options: ['9.81 N', '19.62 N', '33.98 N', '39.24 N'], answer: 1, explain: 'mg sin30° = 4 × 9.81 × 0.5 = 19.62 N。', pitfall: '沿斜面分力用 sin θ，垂直斜面才用 cos θ。' },
+        { id: 'q12', subject: '物理', topic: '竖直上抛', question: '忽略空气阻力，小球以 20 m s⁻¹ 竖直上抛（g = 10 m s⁻²），最大高度是多少？', options: ['10 m', '20 m', '30 m', '40 m'], answer: 1, explain: '最高点 v = 0，由 v² = u² + 2as 得 0 = 400 - 20s ⇒ s = 20 m。', pitfall: '最高点速度 v = 0，但加速度仍是向下的 g。' }
+      ];
+
+      const defaultState = {
+        todayKey: getTodayKey(),
+        soundEnabled: true,
+        durations: { work: 25, short: 5, long: 15 },
+        sessions: [],
+        tasks: [
+          { id: 't1', title: '刷 5 道直线方程斜率与垂直条件题', subject: '数学', priority: 'high', est: 1, donePomos: 0, done: false },
+          { id: 't2', title: '做 3 道 v-t 图位移与加速度计算题', subject: '物理', priority: 'high', est: 1, donePomos: 0, done: false },
+          { id: 't3', title: '在「随堂自测」完成全部 12 道选择题', subject: '物理', priority: 'medium', est: 1, donePomos: 0, done: false }
+        ],
+        cards: defaultCards,
+        cardsReviewedToday: 0,
+        notes: [
+          { id: 'n1', type: 'mistake', subject: '数学', title: '题目问“有实根”漏掉 Δ = 0', content: '看到有实根直接写了 b² - 4ac > 0，漏掉等号。', reflection: '相异实根 → Δ > 0；有实根 → Δ ≥ 0。', createdAt: getTodayKey() },
+          { id: 'n2', type: 'mistake', subject: '物理', title: '冰水混合物加热时误用 E = mcΔT', content: '算 0°C 冰融化吸热时漏算潜热 mL。', reflection: '凡出现融化/凝固/沸腾，务必拆分：升温 mcΔT，相变 mL。', createdAt: getTodayKey() }
+        ]
+      };
+
+      function cloneObj(o) { return JSON.parse(JSON.stringify(o)); }
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return cloneObj(defaultState);
+          const parsed = JSON.parse(raw);
+          const today = getTodayKey();
+          if (parsed.todayKey !== today) {
+            parsed.todayKey = today;
+            parsed.sessions = [];
+            parsed.cardsReviewedToday = 0;
+          }
+          return {
+            ...cloneObj(defaultState),
+            ...parsed,
+            durations: { ...defaultState.durations, ...(parsed.durations || {}) }
+          };
+        } catch (e) {
+          return cloneObj(defaultState);
+        }
+      }
+
+      let state = loadState();
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      let activeTab = 'focus';
+      let timerMode = 'work';
+      let timerRunning = false;
+      let timerTotal = state.durations.work * 60;
+      let timerRemaining = timerTotal;
+      let timerInterval = null;
+      let boundTaskId = '';
+      let taskFilter = 'all';
+      let taskSubjectFilter = 'all';
+      let deckFilter = 'all';
+      let currentCardIndex = 0;
+      let isCardFlipped = false;
+      let noteFilter = 'all';
+      let noteSearch = '';
+      let formulaFilter = 'all';
+      let quizFilter = 'all';
+      let quizAnswers = {};
+      let extremeMode = true;
+      let lockdownActive = false;
+      let lockdownEndAt = 0;
+      let lockdownViolations = 0;
+      let wakeLockObj = null;
+      let holdTimer = null;
+      let holdStartAt = 0;
+      let unlockAnswer = 0;
+
+      try {
+        const savedExtreme = localStorage.getItem('focus_extreme_mode');
+        if (savedExtreme !== null) extremeMode = savedExtreme === '1';
+      } catch (e) {}
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function formatTime(sec) {
+        const m = Math.floor(sec / 60), s = sec % 60;
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+
+      function playChime() {
+        if (!state.soundEnabled) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          [523.25, 659.25, 783.99].forEach((f, idx) => {
+            const osc = ctx.createOscillator(), gain = ctx.createGain();
+            osc.type = 'sine'; osc.frequency.value = f;
+            gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.14);
+            gain.gain.exponentialRampToValueAtTime(0.11, ctx.currentTime + idx * 0.14 + 0.04);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.14 + 0.45);
+            osc.connect(gain); gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + idx * 0.14);
+            osc.stop(ctx.currentTime + idx * 0.14 + 0.5);
+          });
+        } catch (e) {}
+      }
+
+      function renderSoundButton() {
+        document.getElementById('sound-icon').textContent = state.soundEnabled ? '🔊' : '🔇';
+        document.getElementById('sound-label').textContent = state.soundEnabled ? '音效开' : '静音';
+      }
+
+      function renderStats() {
+        const focusMin = state.sessions.filter(s => s.mode === 'work').reduce((acc, s) => acc + (Number(s.durationMin) || 0), 0);
+        document.getElementById('stat-focus-min').textContent = focusMin;
+        document.getElementById('stat-tasks-done').textContent = state.tasks.filter(t => t.done).length;
+        document.getElementById('stat-tasks-total').textContent = state.tasks.length;
+        document.getElementById('stat-cards-reviewed').textContent = state.cardsReviewedToday;
+        document.getElementById('stat-notes-count').textContent = state.notes.length;
+      }
+
+      function switchTab(tab) {
+        activeTab = tab;
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tab));
+        document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('hidden', v.id !== `view-${tab}`));
+        if (tab === 'focus') renderFocusTaskOptions();
+        if (tab === 'flashcards') { isCardFlipped = false; renderFlashcards(); }
+        if (tab === 'formulas') renderFormulas();
+        if (tab === 'quiz') renderQuiz();
+      }
+
+      // Timer
+      function setTimerMode(mode, silent = false) {
+        clearInterval(timerInterval); timerInterval = null; timerRunning = false;
+        timerMode = mode;
+        timerTotal = Math.max(1, Number(state.durations[mode]) || 25) * 60;
+        timerRemaining = timerTotal;
+        document.querySelectorAll('.mode-btn').forEach(b => {
+          const on = b.dataset.mode === mode;
+          b.className = `seg-btn mode-btn${on ? ' active ' + (mode === 'work' ? 'indigo' : 'emerald') : ''}`;
+        });
+        const badge = document.getElementById('timer-mode-badge');
+        const toggleBtn = document.getElementById('btn-timer-toggle');
+        const ring = document.getElementById('timer-ring');
+        if (mode === 'work') {
+          badge.textContent = '深度专注'; badge.className = 'badge badge-primary';
+          toggleBtn.className = 'btn-primary'; ring.setAttribute('stroke', '#4f46e5');
+        } else {
+          badge.textContent = mode === 'short' ? '短时休息' : '长时放松'; badge.className = 'badge badge-emerald';
+          toggleBtn.className = 'btn-emerald'; ring.setAttribute('stroke', '#059669');
+        }
+        toggleBtn.style.height = '46px'; toggleBtn.style.padding = '0 28px'; toggleBtn.style.borderRadius = '999px';
+        renderTimerDisplay();
+        if (!silent) showToast(`已切换到${mode === 'work' ? '专注' : mode === 'short' ? '短休' : '长休'}模式`);
+      }
+
+      function renderTimerDisplay() {
+        const txt = formatTime(timerRemaining);
+        document.getElementById('timer-display').textContent = txt;
+        const ratio = timerTotal > 0 ? timerRemaining / timerTotal : 1;
+        document.getElementById('timer-ring').setAttribute('stroke-dashoffset', String(RING_CIRCUMFERENCE * (1 - ratio)));
+        document.getElementById('timer-toggle-label').textContent = timerRunning ? '暂停计时' : (timerRemaining < timerTotal ? '继续' : (timerMode === 'work' ? '开始专注' : '开始休息'));
+        document.getElementById('timer-status-text').textContent = timerRunning ? (timerMode === 'work' ? '正在专注中…' : '放松眼睛与肩颈…') : (timerRemaining < timerTotal ? '已暂停' : '准备开始');
+
+        if (lockdownActive) {
+          document.getElementById('lockdown-timer').textContent = txt;
+          document.getElementById('lockdown-bar-fill').style.width = `${Math.max(0, Math.min(100, ratio * 100))}%`;
+        }
+      }
+
+      async function requestWakeLock() {
+        try {
+          if ('wakeLock' in navigator) {
+            wakeLockObj = await navigator.wakeLock.request('screen');
+          }
+        } catch (e) {}
+      }
+      function releaseWakeLock() {
+        try { if (wakeLockObj) { wakeLockObj.release(); wakeLockObj = null; } } catch (e) {}
+      }
+      function enterFullscreenSafe() {
+        try {
+          const el = document.documentElement;
+          if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+          else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+        } catch (e) {}
+      }
+      function exitFullscreenSafe() {
+        try {
+          if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+        } catch (e) {}
+      }
+
+      function saveLockState() {
+        try {
+          if (lockdownActive && lockdownEndAt > Date.now()) {
+            localStorage.setItem('focus_lock_session', JSON.stringify({
+              endAt: lockdownEndAt,
+              total: timerTotal,
+              taskId: boundTaskId,
+              violations: lockdownViolations
+            }));
+          } else {
+            localStorage.removeItem('focus_lock_session');
+          }
+        } catch (e) {}
+      }
+
+      function enterLockdown() {
+        lockdownActive = true;
+        lockdownEndAt = Date.now() + timerRemaining * 1000;
+        const overlay = document.getElementById('lockdown-overlay');
+        overlay.classList.remove('hidden', 'violation');
+        const taskObj = state.tasks.find(t => t.id === boundTaskId);
+        document.getElementById('lockdown-task').textContent = taskObj ? `当前目标：${taskObj.title}` : '除了倒计时，现在什么都不用看';
+        document.getElementById('lockdown-warn').textContent = lockdownViolations > 0 ? `已检测到切出 ${lockdownViolations} 次` : '';
+        document.getElementById('lockdown-badge').textContent = '专注锁定中 · 请勿离开';
+        saveLockState();
+        try { if (window.FocusNative && window.FocusNative.startLockdown) window.FocusNative.startLockdown(); } catch (e) {}
+        enterFullscreenSafe();
+        requestWakeLock();
+        renderTimerDisplay();
+      }
+
+      function exitLockdown() {
+        lockdownActive = false;
+        lockdownEndAt = 0;
+        lockdownViolations = 0;
+        document.getElementById('lockdown-overlay').classList.add('hidden');
+        document.getElementById('modal-unlock-challenge').classList.add('hidden');
+        saveLockState();
+        try { if (window.FocusNative && window.FocusNative.stopLockdown) window.FocusNative.stopLockdown(); } catch (e) {}
+        releaseWakeLock();
+        exitFullscreenSafe();
+      }
+
+      function openUnlockChallenge() {
+        const a = Math.floor(Math.random() * 18) + 12;
+        const b = Math.floor(Math.random() * 15) + 7;
+        const c = Math.floor(Math.random() * 9) + 3;
+        unlockAnswer = a * 2 + b - c;
+        document.getElementById('unlock-math-question').textContent = `${a} × 2 + ${b} - ${c} = ?`;
+        document.getElementById('unlock-math-input').value = '';
+        document.getElementById('modal-unlock-challenge').classList.remove('hidden');
+        setTimeout(() => document.getElementById('unlock-math-input').focus(), 80);
+      }
+
+      function completeSession(skip = false) {
+        clearInterval(timerInterval); timerInterval = null; timerRunning = false; playChime();
+        if (lockdownActive) exitLockdown();
+        const elapsedMin = skip ? Math.max(1, Math.round((timerTotal - timerRemaining) / 60)) : Math.round(timerTotal / 60);
+        if (timerMode === 'work' && (!skip || timerTotal - timerRemaining >= 60)) {
+          const taskObj = state.tasks.find(t => t.id === boundTaskId);
+          if (taskObj) taskObj.donePomos = (taskObj.donePomos || 0) + 1;
+          const now = new Date();
+          state.sessions.unshift({
+            id: 's' + Date.now(),
+            time: `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`,
+            durationMin: elapsedMin,
+            taskTitle: taskObj ? taskObj.title : '自由专注',
+            mode: 'work'
+          });
+          saveState(); renderStats(); renderFocusLog(); renderTasks();
+          showToast(`已完成 ${elapsedMin} 分钟专注！`);
+        } else {
+          showToast(timerMode === 'work' ? '专注不足 1 分钟，未计入' : '休息结束，开始下一轮吧');
+        }
+        setTimerMode(timerMode === 'work' ? 'short' : 'work', true);
+      }
+
+      function toggleTimer() {
+        if (timerRunning) {
+          if (lockdownActive) return;
+          clearInterval(timerInterval); timerInterval = null; timerRunning = false; renderTimerDisplay(); return;
+        }
+        timerRunning = true;
+        if (timerMode === 'work' && extremeMode) enterLockdown();
+        else renderTimerDisplay();
+        timerInterval = setInterval(() => {
+          if (lockdownActive) {
+            const left = Math.max(0, Math.ceil((lockdownEndAt - Date.now()) / 1000));
+            timerRemaining = left;
+            renderTimerDisplay();
+            if (left <= 0) completeSession(false);
+          } else if (timerRemaining > 0) {
+            timerRemaining -= 1; renderTimerDisplay();
+          } else {
+            completeSession(false);
+          }
+        }, 500);
+      }
+
+      function renderFocusTaskOptions() {
+        const sel = document.getElementById('focus-task-select');
+        sel.innerHTML = `<option value="">自由专注（未绑定任务）</option>` +
+          state.tasks.filter(t => !t.done).map(t => `<option value="${escapeHtml(t.id)}" ${t.id === boundTaskId ? 'selected' : ''}>[${escapeHtml(t.subject)}] ${escapeHtml(t.title)}</option>`).join('');
+      }
+
+      function renderFocusLog() {
+        const el = document.getElementById('focus-log-list');
+        document.getElementById('session-count-badge').textContent = `${state.sessions.length} 轮`;
+        if (!state.sessions.length) {
+          el.innerHTML = `<div class="empty-state">今天还没有专注记录<br/>点击「开始专注」启动第一轮番茄钟</div>`;
+          return;
+        }
+        el.innerHTML = state.sessions.map(s => `
+          <div class="list-item">
+            <div style="min-width:0">
+              <div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(s.taskTitle)}</div>
+              <div style="font-size:11px;color:var(--subtle)">${escapeHtml(s.time)} 完成</div>
+            </div>
+            <span class="badge badge-primary">+${s.durationMin} 分钟</span>
+          </div>
+        `).join('');
+      }
+
+      // Tasks
+      function renderTasks() {
+        const list = document.getElementById('task-list');
+        const total = state.tasks.length, done = state.tasks.filter(t => t.done).length;
+        const pct = total ? Math.round((done / total) * 100) : 0;
+        document.getElementById('task-progress-text').textContent = `${pct}% (${done}/${total})`;
+        document.getElementById('task-progress-bar').style.width = `${pct}%`;
+
+        const filtered = state.tasks.filter(t => {
+          if (taskFilter === 'active' && t.done) return false;
+          if (taskFilter === 'done' && !t.done) return false;
+          if (taskSubjectFilter !== 'all' && t.subject !== taskSubjectFilter) return false;
+          return true;
+        });
+        if (!filtered.length) { list.innerHTML = `<div class="empty-state">当前筛选下暂无任务</div>`; return; }
+
+        const pOrder = { high: 0, medium: 1, low: 2 };
+        const sorted = [...filtered].sort((a, b) => (a.done !== b.done ? (a.done ? 1 : -1) : (pOrder[a.priority] ?? 1) - (pOrder[b.priority] ?? 1)));
+        list.innerHTML = sorted.map(t => {
+          const pBadge = t.priority === 'high' ? '<span class="badge badge-rose">高优</span>' : t.priority === 'medium' ? '<span class="badge badge-amber">中优</span>' : '<span class="badge badge-muted">低优</span>';
+          return `
+            <div class="task-item ${t.done ? 'done' : ''}">
+              <button data-task-toggle="${escapeHtml(t.id)}" class="check-box ${t.done ? 'checked' : ''}">${t.done ? '✓' : ''}</button>
+              <div style="flex:1;min-width:0">
+                <div class="task-title ${t.done ? 'done' : ''}">${escapeHtml(t.title)}</div>
+                <div class="meta-row">
+                  <span class="badge badge-primary">${escapeHtml(t.subject)}</span>
+                  ${pBadge}
+                  <span style="font-size:11px;color:var(--subtle)">🍅 ${t.donePomos || 0}/${t.est || 1}</span>
+                </div>
+              </div>
+              <div class="row" style="gap:4px">
+                ${!t.done ? `<button data-task-focus="${escapeHtml(t.id)}" class="btn-soft">专注</button>` : ''}
+                <button data-task-del="${escapeHtml(t.id)}" class="btn-icon danger" title="删除">🗑</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        list.querySelectorAll('[data-task-toggle]').forEach(b => b.addEventListener('click', () => {
+          const t = state.tasks.find(x => x.id === b.dataset.taskToggle); if (!t) return;
+          t.done = !t.done; saveState(); renderTasks(); renderStats(); renderFocusTaskOptions();
+          showToast(t.done ? '完成一项任务！' : '已恢复为进行中');
+        }));
+        list.querySelectorAll('[data-task-focus]').forEach(b => b.addEventListener('click', () => {
+          boundTaskId = b.dataset.taskFocus; switchTab('focus'); setTimerMode('work', true); showToast('已绑定任务');
+        }));
+        list.querySelectorAll('[data-task-del]').forEach(b => b.addEventListener('click', () => {
+          state.tasks = state.tasks.filter(x => x.id !== b.dataset.taskDel);
+          if (boundTaskId === b.dataset.taskDel) boundTaskId = '';
+          saveState(); renderTasks(); renderStats(); renderFocusTaskOptions();
+        }));
+      }
+
+      // Flashcards
+      function getFilteredCards() { return deckFilter === 'all' ? state.cards : state.cards.filter(c => c.deck === deckFilter); }
+      function renderDeckOptions() {
+        const decks = [...new Set(state.cards.map(c => c.deck).filter(Boolean))];
+        const sel = document.getElementById('deck-filter-select');
+        sel.innerHTML = `<option value="all">全部卡组 (${state.cards.length})</option>` +
+          decks.map(d => `<option value="${escapeHtml(d)}" ${d === deckFilter ? 'selected' : ''}>${escapeHtml(d)} (${state.cards.filter(c => c.deck === d).length})</option>`).join('');
+        if (deckFilter !== 'all' && !decks.includes(deckFilter)) deckFilter = 'all';
+      }
+
+      function renderFlashcards() {
+        renderDeckOptions();
+        const cards = getFilteredCards();
+        document.getElementById('flashcard-inner').classList.toggle('is-flipped', isCardFlipped);
+        const mastered = cards.filter(c => c.status === 'mastered').length;
+        const learning = cards.filter(c => c.status === 'learning').length;
+        const fresh = cards.length - mastered - learning;
+        document.getElementById('deck-stat-mastered').textContent = mastered;
+        document.getElementById('deck-stat-learning').textContent = learning;
+        document.getElementById('deck-stat-new').textContent = fresh;
+        const denom = Math.max(1, cards.length);
+        document.getElementById('bar-mastered').style.width = `${(mastered / denom) * 100}%`;
+        document.getElementById('bar-learning').style.width = `${(learning / denom) * 100}%`;
+
+        if (!cards.length) {
+          document.getElementById('card-index-label').textContent = '0 / 0';
+          document.getElementById('card-deck-tag').textContent = '空卡组';
+          document.getElementById('card-status-tag').textContent = '—';
+          document.getElementById('card-front-text').textContent = '点击右上角「+ 新建卡片」添加';
+          document.getElementById('card-back-text').textContent = '';
+          document.getElementById('card-mini-list').innerHTML = '<div style="font-size:12px;color:var(--subtle)">暂无卡片</div>';
+          return;
+        }
+        currentCardIndex = (currentCardIndex + cards.length) % cards.length;
+        const c = cards[currentCardIndex];
+        document.getElementById('card-index-label').textContent = `${currentCardIndex + 1} / ${cards.length}`;
+        document.getElementById('card-deck-tag').textContent = c.deck;
+        const st = document.getElementById('card-status-tag');
+        st.textContent = c.status === 'mastered' ? '已掌握' : c.status === 'learning' ? '巩固中' : '待复习';
+        st.className = `badge ${c.status === 'mastered' ? 'badge-emerald' : c.status === 'learning' ? 'badge-amber' : 'badge-muted'}`;
+        document.getElementById('card-front-text').textContent = c.front;
+        document.getElementById('card-back-text').textContent = c.back;
+
+        const mini = document.getElementById('card-mini-list');
+        mini.innerHTML = cards.map((item, i) => {
+          const color = item.status === 'mastered' ? '#059669' : item.status === 'learning' ? '#f59e0b' : '#cbd5e1';
+          return `<button data-card-jump="${i}" class="mini-card-btn ${i === currentCardIndex ? 'active' : ''}"><span class="dot" style="background:${color}"></span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(item.front)}</span></button>`;
+        }).join('');
+        mini.querySelectorAll('[data-card-jump]').forEach(b => b.addEventListener('click', () => {
+          currentCardIndex = Number(b.dataset.cardJump); isCardFlipped = false; renderFlashcards();
+        }));
+      }
+
+      function rateCard(rate) {
+        const cards = getFilteredCards(); if (!cards.length) return;
+        const c = cards[currentCardIndex];
+        c.reviews = (c.reviews || 0) + 1;
+        c.status = rate === 'good' ? 'mastered' : rate === 'hard' ? 'learning' : 'new';
+        state.cardsReviewedToday += 1; saveState(); renderStats();
+        showToast(rate === 'good' ? '已标记掌握！' : rate === 'hard' ? '已放入巩固中' : '没关系，稍后再来');
+        isCardFlipped = false;
+        currentCardIndex = (currentCardIndex + 1) % cards.length;
+        setTimeout(renderFlashcards, 140);
+      }
+
+      // Notes
+      function renderNotes() {
+        const list = document.getElementById('note-list');
+        const q = noteSearch.trim().toLowerCase();
+        const filtered = state.notes.filter(n => {
+          if (noteFilter !== 'all' && n.type !== noteFilter) return false;
+          if (q && !`${n.title} ${n.content} ${n.reflection || ''} ${n.subject}`.toLowerCase().includes(q)) return false;
+          return true;
+        });
+        if (!filtered.length) { list.innerHTML = `<div class="empty-state">没有匹配的笔记或错题</div>`; return; }
+        list.innerHTML = filtered.map(n => `
+          <article class="card" style="padding:14px;box-shadow:none">
+            <div class="row-between" style="align-items:flex-start">
+              <div style="min-width:0">
+                <div class="meta-row" style="margin-top:0;margin-bottom:6px">
+                  <span class="badge ${n.type === 'mistake' ? 'badge-rose' : 'badge-sky'}">${n.type === 'mistake' ? '错题复盘' : '学习笔记'}</span>
+                  <span class="badge badge-muted">${escapeHtml(n.subject)}</span>
+                  <span style="font-size:11px;color:var(--subtle)">${escapeHtml(n.createdAt || '')}</span>
+                </div>
+                <div style="font-size:14px;font-weight:700">${escapeHtml(n.title)}</div>
+              </div>
+              <div class="row" style="gap:2px">
+                <button data-note-card="${escapeHtml(n.id)}" class="btn-soft" style="height:28px;font-size:11px">+闪卡</button>
+                <button data-note-del="${escapeHtml(n.id)}" class="btn-icon danger" title="删除">🗑</button>
+              </div>
+            </div>
+            <p style="font-size:13px;margin:8px 0 0;white-space:pre-line;color:#334155">${escapeHtml(n.content)}</p>
+            ${n.reflection ? `<div class="note-ref"><strong>解析 / 反思：</strong>${escapeHtml(n.reflection)}</div>` : ''}
+          </article>
+        `).join('');
+        list.querySelectorAll('[data-note-del]').forEach(b => b.addEventListener('click', () => {
+          state.notes = state.notes.filter(x => x.id !== b.dataset.noteDel); saveState(); renderNotes(); renderStats(); showToast('已删除记录');
+        }));
+        list.querySelectorAll('[data-note-card]').forEach(b => b.addEventListener('click', () => {
+          const n = state.notes.find(x => x.id === b.dataset.noteCard); if (!n) return;
+          state.cards.unshift({ id: 'c' + Date.now(), deck: n.subject || '错题转化', front: n.title, back: n.reflection ? `${n.content}\n\n【解析】${n.reflection}` : n.content, status: 'new', reviews: 0 });
+          saveState(); renderDeckOptions(); showToast('已转为记忆闪卡！');
+        }));
+      }
+
+      // Formulas
+      function renderFormulas() {
+        const grid = document.getElementById('formula-grid');
+        const list = formulaBank.filter(f => formulaFilter === 'all' || f.subject === formulaFilter);
+        grid.innerHTML = list.map(f => `
+          <div class="card stack" style="gap:10px;justify-content:space-between">
+            <div>
+              <div class="row-between" style="margin-bottom:8px">
+                <div class="row" style="gap:6px">
+                  <span class="badge ${f.subject === '数学' ? 'badge-primary' : 'badge-emerald'}">${escapeHtml(f.subject)}</span>
+                  <span class="badge badge-muted">${escapeHtml(f.topic)}</span>
+                </div>
+                <button data-formula-to-card="${escapeHtml(f.id)}" class="btn-soft">+ 转闪卡</button>
+              </div>
+              <div style="font-size:14px;font-weight:700">${escapeHtml(f.title)}</div>
+              <div class="formula-box">${escapeHtml(f.formula)}</div>
+            </div>
+            <p class="pitfall-text"><strong>避坑：</strong>${escapeHtml(f.tip)}</p>
+          </div>
+        `).join('');
+        grid.querySelectorAll('[data-formula-to-card]').forEach(b => b.addEventListener('click', () => {
+          const f = formulaBank.find(x => x.id === b.dataset.formulaToCard); if (!f) return;
+          state.cards.unshift({ id: 'c' + Date.now(), deck: `${f.subject}·${f.topic}`, front: `默写：${f.title}`, back: `${f.formula}\n\n【避坑】${f.tip}`, status: 'new', reviews: 0 });
+          saveState(); renderDeckOptions(); showToast(`已将「${f.title}」加入闪卡`);
+        }));
+      }
+
+      // Quiz
+      function renderQuiz() {
+        const container = document.getElementById('quiz-container');
+        const list = quizBank.filter(q => quizFilter === 'all' || q.subject === quizFilter);
+        const answered = list.filter(q => quizAnswers[q.id] !== undefined);
+        const correct = answered.filter(q => quizAnswers[q.id] === q.answer);
+        document.getElementById('quiz-score-badge').textContent = `正确 ${correct.length} / ${answered.length}`;
+        const letters = ['A', 'B', 'C', 'D'];
+        container.innerHTML = list.map((q, idx) => {
+          const picked = quizAnswers[q.id], isAns = picked !== undefined, isRight = picked === q.answer;
+          return `
+            <div class="card stack" style="gap:10px">
+              <div class="row-between">
+                <div class="row" style="gap:6px">
+                  <span style="font-size:12px;font-weight:700;color:var(--subtle)">Q${idx + 1}</span>
+                  <span class="badge ${q.subject === '数学' ? 'badge-primary' : 'badge-emerald'}">${escapeHtml(q.subject)}</span>
+                  <span class="badge badge-muted">${escapeHtml(q.topic)}</span>
+                </div>
+                ${isAns ? `<span style="font-size:12px;font-weight:700;color:${isRight ? 'var(--emerald)' : 'var(--rose)'}">${isRight ? '回答正确' : '回答有误'}</span>` : ''}
+              </div>
+              <div style="font-size:14px;font-weight:600;line-height:1.55">${escapeHtml(q.question)}</div>
+              <div class="grid-2" style="gap:8px">
+                ${q.options.map((opt, i) => {
+                  let cls = 'quiz-opt';
+                  if (isAns) cls += i === q.answer ? ' correct' : (i === picked ? ' wrong' : ' dim');
+                  return `<button data-quiz-id="${escapeHtml(q.id)}" data-quiz-opt="${i}" ${isAns ? 'disabled' : ''} class="${cls}"><strong>${letters[i]}.</strong><span>${escapeHtml(opt)}</span></button>`;
+                }).join('')}
+              </div>
+              ${isAns ? `
+                <div class="quiz-explain ${isRight ? 'ok' : 'err'}">
+                  <div class="row-between" style="margin-bottom:6px">
+                    <strong style="color:${isRight ? '#065f46' : '#9f1239'}">正确答案：${letters[q.answer]} · 解析</strong>
+                    <button data-quiz-save="${escapeHtml(q.id)}" class="btn-soft" style="height:26px;font-size:11px;background:#fff">+ 收录错题</button>
+                  </div>
+                  <p style="margin:0 0 6px;color:#334155">${escapeHtml(q.explain)}</p>
+                  <p class="pitfall-text"><strong>避坑：</strong>${escapeHtml(q.pitfall)}</p>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+
+        container.querySelectorAll('[data-quiz-id]').forEach(b => b.addEventListener('click', () => {
+          const id = b.dataset.quizId; if (quizAnswers[id] !== undefined) return;
+          quizAnswers[id] = Number(b.dataset.quizOpt);
+          const q = quizBank.find(x => x.id === id);
+          showToast(q && quizAnswers[id] === q.answer ? '答对了！继续保持' : '答错了，看看下方解析吧');
+          renderQuiz();
+        }));
+        container.querySelectorAll('[data-quiz-save]').forEach(b => b.addEventListener('click', () => {
+          const q = quizBank.find(x => x.id === b.dataset.quizSave); if (!q) return;
+          state.notes.unshift({ id: 'n' + Date.now(), type: 'mistake', subject: q.subject, title: `[自测错题] ${q.topic}`, content: q.question, reflection: `答案：${letters[q.answer]}. ${q.options[q.answer]}\n解析：${q.explain}\n避坑：${q.pitfall}`, createdAt: getTodayKey() });
+          saveState(); renderNotes(); renderStats(); showToast('已收录到「错题笔记」');
+        }));
+      }
+
+      // Bindings
+      document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+      document.getElementById('btn-sound-toggle').addEventListener('click', () => { state.soundEnabled = !state.soundEnabled; saveState(); renderSoundButton(); showToast(state.soundEnabled ? '已开启提示音' : '已静音'); });
+      document.querySelectorAll('.mode-btn').forEach(b => b.addEventListener('click', () => setTimerMode(b.dataset.mode)));
+      document.getElementById('btn-timer-toggle').addEventListener('click', toggleTimer);
+      document.getElementById('btn-timer-reset').addEventListener('click', () => { setTimerMode(timerMode, true); showToast('计时器已重置'); });
+      document.getElementById('btn-timer-skip').addEventListener('click', () => completeSession(true));
+      document.getElementById('focus-task-select').addEventListener('change', e => boundTaskId = e.target.value);
+      ['work', 'short', 'long'].forEach(k => {
+        const el = document.getElementById(`input-dur-${k}`); el.value = state.durations[k];
+        el.addEventListener('change', () => {
+          const v = Math.min(k === 'work' ? 120 : 60, Math.max(1, Number(el.value) || state.durations[k]));
+          el.value = v; state.durations[k] = v; saveState();
+          if (timerMode === k) setTimerMode(k, true);
+        });
+      });
+
+      document.getElementById('task-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const titleEl = document.getElementById('task-title-input'), title = titleEl.value.trim();
+        if (!title) return;
+        state.tasks.unshift({ id: 't' + Date.now(), title, subject: document.getElementById('task-subject-input').value, priority: document.getElementById('task-priority-input').value, est: Math.max(1, Number(document.getElementById('task-est-input').value) || 1), donePomos: 0, done: false });
+        titleEl.value = ''; saveState(); renderTasks(); renderStats(); renderFocusTaskOptions(); showToast('任务已添加');
+      });
+      document.querySelectorAll('.task-filter-btn').forEach(b => b.addEventListener('click', () => {
+        taskFilter = b.dataset.taskFilter;
+        document.querySelectorAll('.task-filter-btn').forEach(x => x.className = `seg-btn task-filter-btn${x === b ? ' active' : ''}`);
+        renderTasks();
+      }));
+      document.getElementById('task-subject-filter').addEventListener('change', e => { taskSubjectFilter = e.target.value; renderTasks(); });
+      document.getElementById('btn-clear-done-tasks').addEventListener('click', () => {
+        const before = state.tasks.length; state.tasks = state.tasks.filter(t => !t.done);
+        if (state.tasks.length === before) return showToast('没有已完成的任务');
+        saveState(); renderTasks(); renderStats(); renderFocusTaskOptions(); showToast('已清理已完成任务');
+      });
+
+      document.getElementById('deck-filter-select').addEventListener('change', e => { deckFilter = e.target.value; currentCardIndex = 0; isCardFlipped = false; renderFlashcards(); });
+      document.getElementById('flashcard-inner').addEventListener('click', e => {
+        if (e.target.closest('#btn-delete-current-card')) return;
+        isCardFlipped = !isCardFlipped; document.getElementById('flashcard-inner').classList.toggle('is-flipped', isCardFlipped);
+      });
+      document.getElementById('btn-flip-card').addEventListener('click', () => { isCardFlipped = !isCardFlipped; document.getElementById('flashcard-inner').classList.toggle('is-flipped', isCardFlipped); });
+      document.getElementById('btn-prev-card').addEventListener('click', () => { const c = getFilteredCards(); if (!c.length) return; currentCardIndex = (currentCardIndex - 1 + c.length) % c.length; isCardFlipped = false; renderFlashcards(); });
+      document.getElementById('btn-next-card').addEventListener('click', () => { const c = getFilteredCards(); if (!c.length) return; currentCardIndex = (currentCardIndex + 1) % c.length; isCardFlipped = false; renderFlashcards(); });
+      document.getElementById('btn-shuffle-cards').addEventListener('click', () => {
+        for (let i = state.cards.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [state.cards[i], state.cards[j]] = [state.cards[j], state.cards[i]]; }
+        currentCardIndex = 0; isCardFlipped = false; saveState(); renderFlashcards(); showToast('卡组已随机打乱');
+      });
+      document.querySelectorAll('.rate-btn').forEach(b => b.addEventListener('click', () => rateCard(b.dataset.rate)));
+      document.getElementById('btn-delete-current-card').addEventListener('click', e => {
+        e.stopPropagation(); const c = getFilteredCards(); if (!c.length) return;
+        state.cards = state.cards.filter(x => x.id !== c[currentCardIndex].id);
+        isCardFlipped = false; currentCardIndex = 0; saveState(); renderFlashcards(); showToast('已删除闪卡');
+      });
+      document.addEventListener('keydown', e => {
+        if (activeTab !== 'flashcards' || ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+        if (e.code === 'Space') { e.preventDefault(); isCardFlipped = !isCardFlipped; document.getElementById('flashcard-inner').classList.toggle('is-flipped', isCardFlipped); }
+      });
+
+      const cardModal = document.getElementById('modal-card');
+      const closeCardModal = () => cardModal.classList.add('hidden');
+      document.getElementById('btn-open-card-modal').addEventListener('click', () => cardModal.classList.remove('hidden'));
+      document.getElementById('btn-close-card-modal').addEventListener('click', closeCardModal);
+      document.getElementById('btn-cancel-card-modal').addEventListener('click', closeCardModal);
+      cardModal.addEventListener('click', e => { if (e.target === cardModal) closeCardModal(); });
+      document.getElementById('card-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const deck = document.getElementById('card-deck-input').value.trim(), front = document.getElementById('card-front-input').value.trim(), back = document.getElementById('card-back-input').value.trim();
+        if (!deck || !front || !back) return;
+        state.cards.unshift({ id: 'c' + Date.now(), deck, front, back, status: 'new', reviews: 0 });
+        document.getElementById('card-front-input').value = ''; document.getElementById('card-back-input').value = '';
+        deckFilter = deck; currentCardIndex = 0; isCardFlipped = false; saveState(); closeCardModal(); renderFlashcards(); showToast('新闪卡已创建');
+      });
+
+      function addNote(toCard) {
+        const title = document.getElementById('note-title-input').value.trim(), content = document.getElementById('note-content-input').value.trim();
+        const reflection = document.getElementById('note-reflection-input').value.trim();
+        const type = document.getElementById('note-type-input').value, subject = document.getElementById('note-subject-input').value;
+        if (!title || !content) return showToast('请先填写标题和内容');
+        state.notes.unshift({ id: 'n' + Date.now(), type, subject, title, content, reflection, createdAt: getTodayKey() });
+        if (toCard) state.cards.unshift({ id: 'c' + Date.now(), deck: subject, front: title, back: reflection ? `${content}\n\n【解析】${reflection}` : content, status: 'new', reviews: 0 });
+        document.getElementById('note-title-input').value = ''; document.getElementById('note-content-input').value = ''; document.getElementById('note-reflection-input').value = '';
+        saveState(); renderNotes(); renderStats(); showToast(toCard ? '已保存并同步生成闪卡！' : '已保存到笔记本');
+      }
+      document.getElementById('note-form').addEventListener('submit', e => { e.preventDefault(); addNote(false); });
+      document.getElementById('btn-note-to-card').addEventListener('click', () => addNote(true));
+      document.querySelectorAll('.note-filter-btn').forEach(b => b.addEventListener('click', () => {
+        noteFilter = b.dataset.noteFilter;
+        document.querySelectorAll('.note-filter-btn').forEach(x => x.className = `seg-btn note-filter-btn${x === b ? ' active' : ''}`);
+        renderNotes();
+      }));
+      document.getElementById('note-search-input').addEventListener('input', e => { noteSearch = e.target.value; renderNotes(); });
+
+      document.querySelectorAll('.formula-filter-btn').forEach(b => b.addEventListener('click', () => {
+        formulaFilter = b.dataset.formulaFilter;
+        document.querySelectorAll('.formula-filter-btn').forEach(x => x.className = `seg-btn formula-filter-btn${x === b ? ' active' : ''}`);
+        renderFormulas();
+      }));
+      document.querySelectorAll('.quiz-filter-btn').forEach(b => b.addEventListener('click', () => {
+        quizFilter = b.dataset.quizFilter;
+        document.querySelectorAll('.quiz-filter-btn').forEach(x => x.className = `seg-btn quiz-filter-btn${x === b ? ' active' : ''}`);
+        renderQuiz();
+      }));
+      document.getElementById('btn-quiz-reset').addEventListener('click', () => { quizAnswers = {}; renderQuiz(); showToast('已清空作答，可重新自测'); });
+
+      const dataModal = document.getElementById('modal-data');
+      document.getElementById('btn-data-modal').addEventListener('click', () => dataModal.classList.remove('hidden'));
+      document.getElementById('btn-close-data-modal').addEventListener('click', () => dataModal.classList.add('hidden'));
+      dataModal.addEventListener('click', e => { if (e.target === dataModal) dataModal.classList.add('hidden'); });
+      document.getElementById('btn-export-data').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = `研习助手备份_${getTodayKey()}.json`;
+        document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+        showToast('备份已导出');
+      });
+      document.getElementById('input-import-file').addEventListener('change', e => {
+        const f = e.target.files?.[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          try {
+            const imp = JSON.parse(String(r.result));
+            if (imp && Array.isArray(imp.tasks) && Array.isArray(imp.cards)) {
+              state = { ...cloneObj(defaultState), ...imp }; saveState(); init(); dataModal.classList.add('hidden'); showToast('导入成功');
+            } else showToast('文件格式不匹配');
+          } catch (err) { showToast('无法解析 JSON'); }
+        };
+        r.readAsText(f); e.target.value = '';
+      });
+      let resetArmed = false;
+      document.getElementById('btn-reset-demo').addEventListener('click', e => {
+        if (!resetArmed) {
+          resetArmed = true; e.currentTarget.textContent = '再点一次确认重置';
+          setTimeout(() => { resetArmed = false; e.currentTarget.textContent = '重置所有数据'; }, 3000);
+          return;
+        }
+        state = cloneObj(defaultState); saveState(); init(); dataModal.classList.add('hidden');
+        resetArmed = false; e.currentTarget.textContent = '重置所有数据'; showToast('已恢复初始数据');
+      });
+
+      // Extreme Lockdown bindings
+      const extremeBtn = document.getElementById('btn-extreme-toggle');
+      extremeBtn.classList.toggle('on', extremeMode);
+      extremeBtn.addEventListener('click', () => {
+        extremeMode = !extremeMode;
+        extremeBtn.classList.toggle('on', extremeMode);
+        try { localStorage.setItem('focus_extreme_mode', extremeMode ? '1' : '0'); } catch (e) {}
+        showToast(extremeMode ? '已开启极限锁屏模式' : '已关闭极限锁屏模式');
+      });
+
+      const holdBtn = document.getElementById('btn-hold-unlock');
+      const holdFill = document.getElementById('hold-unlock-fill');
+      const holdLabel = document.getElementById('hold-unlock-label');
+      const HOLD_MS = 5000;
+
+      function cancelHold() {
+        if (holdTimer) { clearInterval(holdTimer); holdTimer = null; }
+        holdFill.style.width = '0%';
+        holdLabel.textContent = '长按 5 秒申请紧急解锁';
+      }
+      function startHold(e) {
+        if (e.cancelable) e.preventDefault();
+        if (holdTimer) return;
+        holdStartAt = Date.now();
+        holdTimer = setInterval(() => {
+          const pct = Math.min(100, ((Date.now() - holdStartAt) / HOLD_MS) * 100);
+          holdFill.style.width = `${pct}%`;
+          const remainSec = Math.max(0, Math.ceil((HOLD_MS - (Date.now() - holdStartAt)) / 1000));
+          holdLabel.textContent = pct < 100 ? `继续按住 ${remainSec} 秒…` : '已触发解锁验证';
+          if (pct >= 100) {
+            cancelHold();
+            openUnlockChallenge();
+          }
+        }, 60);
+      }
+      holdBtn.addEventListener('pointerdown', startHold);
+      holdBtn.addEventListener('pointerup', cancelHold);
+      holdBtn.addEventListener('pointerleave', cancelHold);
+      holdBtn.addEventListener('pointercancel', cancelHold);
+
+      document.getElementById('btn-cancel-unlock').addEventListener('click', () => {
+        document.getElementById('modal-unlock-challenge').classList.add('hidden');
+      });
+      document.getElementById('btn-confirm-unlock').addEventListener('click', () => {
+        const val = Number(document.getElementById('unlock-math-input').value);
+        if (val !== unlockAnswer) {
+          showToast('算错啦，冷静一下继续专注吧！');
+          return;
+        }
+        clearInterval(timerInterval); timerInterval = null; timerRunning = false;
+        exitLockdown();
+        setTimerMode('work', true);
+        showToast('已提前解除锁定（本次未计入专注时长）');
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (!lockdownActive) return;
+        if (document.hidden) {
+          lockdownViolations += 1;
+          saveLockState();
+        } else {
+          document.getElementById('lockdown-overlay').classList.add('violation');
+          document.getElementById('lockdown-badge').textContent = '警告：检测到离开专注界面';
+          document.getElementById('lockdown-warn').textContent = `你刚才切出去了！累计切出 ${lockdownViolations} 次，立刻回来！`;
+          requestWakeLock();
+        }
+      });
+
+      function restoreLockIfActive() {
+        try {
+          const raw = localStorage.getItem('focus_lock_session');
+          if (!raw) return;
+          const saved = JSON.parse(raw);
+          if (saved && saved.endAt > Date.now()) {
+            timerMode = 'work';
+            timerTotal = saved.total || state.durations.work * 60;
+            timerRemaining = Math.max(0, Math.ceil((saved.endAt - Date.now()) / 1000));
+            boundTaskId = saved.taskId || '';
+            lockdownViolations = saved.violations || 0;
+            timerRunning = true;
+            enterLockdown();
+            timerInterval = setInterval(() => {
+              const left = Math.max(0, Math.ceil((lockdownEndAt - Date.now()) / 1000));
+              timerRemaining = left;
+              renderTimerDisplay();
+              if (left <= 0) completeSession(false);
+            }, 500);
+          } else {
+            localStorage.removeItem('focus_lock_session');
+          }
+        } catch (e) {}
+      }
+
+      function init() {
+        const d = new Date();
+        const weeks = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+        document.getElementById('today-date-label').textContent = `${d.getMonth() + 1}月${d.getDate()}日 ${weeks[d.getDay()]} · HKDSE 中文卷 · 中四上数理`;
+        renderSoundButton(); renderStats(); renderFocusTaskOptions(); renderFocusLog();
+        setTimerMode('work', true); renderTasks(); renderFlashcards(); renderNotes(); renderFormulas(); renderQuiz(); restoreLockIfActive();
+      }
+      init();
+
+      // PWA Install Prompt & Service Worker
+      let deferredInstallPrompt = null;
+      const installModal = document.getElementById('modal-install');
+      const nativeArea = document.getElementById('install-native-area');
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        nativeArea.classList.remove('hidden');
+      });
+
+      document.getElementById('btn-install-app').addEventListener('click', () => {
+        installModal.classList.remove('hidden');
+      });
+      document.getElementById('btn-close-install-modal').addEventListener('click', () => {
+        installModal.classList.add('hidden');
+      });
+      installModal.addEventListener('click', (e) => {
+        if (e.target === installModal) installModal.classList.add('hidden');
+      });
+      document.getElementById('btn-trigger-install').addEventListener('click', async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        const res = await deferredInstallPrompt.userChoice;
+        if (res && res.outcome === 'accepted') showToast('「focus」已安装到桌面！');
+        deferredInstallPrompt = null;
+        nativeArea.classList.add('hidden');
+        installModal.classList.add('hidden');
+      });
+
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

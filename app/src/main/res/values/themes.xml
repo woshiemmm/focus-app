@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.Focus" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="android:statusBarColor">#4F46E5</item>
+        <item name="android:navigationBarColor">#F4F6FB</item>
+        <item name="android:windowBackground">#F4F6FB</item>
+    </style>
+</resources>
