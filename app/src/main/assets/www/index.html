@@ -340,47 +340,47 @@
     /* Extreme Lockdown Mode Overlay */
     .lockdown-overlay {
       position: fixed; inset: 0; z-index: 9999;
-      background: #000000; color: #ffffff;
+      background: #ffffff; color: #0f172a;
       display: flex; flex-direction: column; align-items: center; justify-content: space-between;
       padding: 40px 24px 36px; user-select: none; -webkit-user-select: none;
       touch-action: manipulation;
     }
     .lockdown-overlay.violation {
-      background: radial-gradient(circle at center, #3b0a0a 0%, #000000 72%);
+      background: radial-gradient(circle at center, #fff1f2 0%, #ffffff 74%);
     }
     .lockdown-badge {
-      font-size: 12px; letter-spacing: 0.16em; color: rgba(255,255,255,0.52);
-      border: 1px solid rgba(255,255,255,0.18); padding: 6px 14px; border-radius: 999px;
+      font-size: 12px; letter-spacing: 0.14em; color: #64748b;
+      border: 1px solid #e2e8f0; background: #f8fafc; padding: 6px 14px; border-radius: 999px;
       text-transform: uppercase;
     }
     .lockdown-timer {
       font-size: clamp(64px, 20vw, 136px); font-weight: 800; letter-spacing: -2px;
-      font-variant-numeric: tabular-nums; line-height: 1; color: #ffffff;
+      font-variant-numeric: tabular-nums; line-height: 1; color: #0f172a;
     }
     .lockdown-sub {
-      font-size: 13px; color: rgba(255,255,255,0.45); margin-top: 14px; text-align: center;
+      font-size: 13px; color: #64748b; margin-top: 14px; text-align: center;
       max-width: 85vw;
     }
     .lockdown-bar-track {
-      width: min(320px, 78vw); height: 3px; background: rgba(255,255,255,0.14);
+      width: min(320px, 78vw); height: 4px; background: #e2e8f0;
       border-radius: 999px; overflow: hidden; margin-top: 22px;
     }
     .lockdown-bar-fill {
-      height: 100%; background: #ffffff; transition: width 0.35s linear;
+      height: 100%; background: #4f46e5; transition: width 0.35s linear;
     }
     .lockdown-warn {
-      margin-top: 16px; font-size: 12px; font-weight: 600; color: #f87171;
+      margin-top: 16px; font-size: 12px; font-weight: 600; color: #e11d48;
       min-height: 18px; text-align: center;
     }
     .hold-unlock-btn {
       position: relative; overflow: hidden;
       height: 40px; padding: 0 20px; border-radius: 999px;
-      background: transparent; border: 1px solid rgba(255,255,255,0.14);
-      color: rgba(255,255,255,0.34); font-size: 11px; letter-spacing: 0.06em;
+      background: #f8fafc; border: 1px solid #e2e8f0;
+      color: #94a3b8; font-size: 11px; letter-spacing: 0.06em;
       touch-action: none;
     }
     .hold-unlock-fill {
-      position: absolute; inset: 0; width: 0%; background: rgba(239,68,68,0.38);
+      position: absolute; inset: 0; width: 0%; background: rgba(225,29,72,0.16);
       pointer-events: none; transition: width 0.08s linear;
     }
     .hold-unlock-label { position: relative; z-index: 1; }
@@ -518,7 +518,7 @@
           <div class="lock-toggle-row">
             <div>
               <div style="font-size:12px;font-weight:700;color:#9f1239">极限锁屏模式</div>
-              <div style="font-size:11px;color:#be123c;opacity:0.85">全黑全屏只显倒计时，长按5秒+算题才能退出</div>
+              <div style="font-size:11px;color:#be123c;opacity:0.85">纯白全屏只显倒计时，长按5秒+连对2道硬核题才能退出</div>
             </div>
             <button type="button" id="btn-extreme-toggle" class="switch-btn on" aria-label="极限锁屏开关">
               <span class="switch-knob"></span>
@@ -556,15 +556,19 @@
       <!-- TAB 2: Tasks -->
       <section id="view-tasks" class="tab-view hidden stack">
         <div class="card">
+          <div class="row-between" style="margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid #eef2f7">
+            <div style="font-size:12px;color:var(--muted)">
+              <strong style="color:var(--text)">学科标签</strong>（已预设中四必修与选课：物理 / 经济 / ICT）
+            </div>
+            <div class="row" style="gap:6px">
+              <input id="custom-subject-input" type="text" placeholder="自定义学科名…" style="width:130px;padding:5px 9px;font-size:12px" />
+              <button type="button" id="btn-add-subject" class="btn-soft" style="height:30px;font-size:12px">+ 添加</button>
+            </div>
+          </div>
+          <div id="custom-subject-chips" class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:10px"></div>
           <form id="task-form" class="task-form-grid">
-            <input id="task-title-input" type="text" required placeholder="输入学习任务，例如：完成直线方程练习 8 题" />
-            <select id="task-subject-input">
-              <option value="数学">数学</option>
-              <option value="物理">物理</option>
-              <option value="英语">英语</option>
-              <option value="语文">语文</option>
-              <option value="其他">其他</option>
-            </select>
+            <input id="task-title-input" type="text" required placeholder="输入自定义任务，例如：物理受力图 5 题 / 经济供需笔记" />
+            <select id="task-subject-input"></select>
             <select id="task-priority-input">
               <option value="high">高优先级</option>
               <option value="medium" selected>中优先级</option>
@@ -583,14 +587,7 @@
               <button data-task-filter="done" class="seg-btn task-filter-btn">已完成</button>
             </div>
             <div class="row">
-              <select id="task-subject-filter" style="width:auto;font-size:12px;padding:6px 10px">
-                <option value="all">全部学科</option>
-                <option value="数学">数学</option>
-                <option value="物理">物理</option>
-                <option value="英语">英语</option>
-                <option value="语文">语文</option>
-                <option value="其他">其他</option>
-              </select>
+              <select id="task-subject-filter" style="width:auto;font-size:12px;padding:6px 10px"></select>
               <button id="btn-clear-done-tasks" class="btn-ghost">清理已完成</button>
             </div>
           </div>
@@ -696,13 +693,7 @@
                 <option value="mistake">错题复盘</option>
                 <option value="note">学习笔记</option>
               </select>
-              <select id="note-subject-input">
-                <option value="数学">数学</option>
-                <option value="物理">物理</option>
-                <option value="英语">英语</option>
-                <option value="语文">语文</option>
-                <option value="其他">其他</option>
-              </select>
+              <select id="note-subject-input"></select>
             </div>
             <input id="note-title-input" type="text" required placeholder="标题或知识点关键词" />
             <textarea id="note-content-input" rows="4" required placeholder="记录题目、核心概念或易错点…"></textarea>
@@ -873,15 +864,18 @@
   </div>
 
   <!-- Anti-Impulse Math Challenge Modal -->
-  <div id="modal-unlock-challenge" class="modal-backdrop hidden" style="z-index:10000;background:rgba(0,0,0,0.88)">
-    <div class="modal-card stack" style="background:#111827;border-color:#374151;color:#fff;gap:12px">
-      <div style="font-size:14px;font-weight:700;color:#fca5a5">确认提前中断专注？</div>
-      <div style="font-size:12px;color:#9ca3af">先完成下面这道心算，确认你不是一时手滑想刷手机：</div>
-      <div id="unlock-math-question" style="font-size:24px;font-weight:800;text-align:center;padding:12px;background:#000;border-radius:12px;letter-spacing:1px"></div>
-      <input id="unlock-math-input" type="number" placeholder="输入答案" style="background:#1f2937;border-color:#4b5563;color:#fff;text-align:center;font-size:18px" />
+  <div id="modal-unlock-challenge" class="modal-backdrop hidden" style="z-index:10000;background:rgba(15,23,42,0.5)">
+    <div class="modal-card stack" style="background:#ffffff;border-color:#e2e8f0;color:#0f172a;gap:12px">
+      <div class="row-between">
+        <div style="font-size:14px;font-weight:700;color:#e11d48">硬核解锁验证</div>
+        <span id="unlock-streak-badge" class="badge badge-rose">连对 0 / 2</span>
+      </div>
+      <div style="font-size:12px;color:#64748b">需连续答对 2 道硬核计算题才能提前退出；答错直接清零并换新题！</div>
+      <div id="unlock-math-question" style="font-size:22px;font-weight:800;text-align:center;padding:14px 10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;letter-spacing:0.5px;color:#0f172a"></div>
+      <input id="unlock-math-input" type="number" placeholder="输入答案" style="background:#ffffff;border-color:#cbd5e1;color:#0f172a;text-align:center;font-size:18px" />
       <div class="row">
-        <button type="button" id="btn-cancel-unlock" class="btn-ghost" style="flex:1;background:#1f2937;border-color:#374151;color:#d1d5db">继续专注</button>
-        <button type="button" id="btn-confirm-unlock" class="btn-primary" style="flex:1;background:#dc2626">解锁退出</button>
+        <button type="button" id="btn-cancel-unlock" class="btn-ghost" style="flex:1">继续专注</button>
+        <button type="button" id="btn-confirm-unlock" class="btn-primary" style="flex:1;background:#e11d48">验证解锁</button>
       </div>
     </div>
   </div>
@@ -940,10 +934,13 @@
         { id: 'q12', subject: '物理', topic: '竖直上抛', question: '忽略空气阻力，小球以 20 m s⁻¹ 竖直上抛（g = 10 m s⁻²），最大高度是多少？', options: ['10 m', '20 m', '30 m', '40 m'], answer: 1, explain: '最高点 v = 0，由 v² = u² + 2as 得 0 = 400 - 20s ⇒ s = 20 m。', pitfall: '最高点速度 v = 0，但加速度仍是向下的 g。' }
       ];
 
+      const BASE_SUBJECTS = ['中文', '英文', '数学', '公社', '物理', '经济', 'ICT', '其他'];
+
       const defaultState = {
         todayKey: getTodayKey(),
         soundEnabled: true,
         durations: { work: 25, short: 5, long: 15 },
+        customSubjects: [],
         sessions: [],
         tasks: [
           { id: 't1', title: '刷 5 道直线方程斜率与垂直条件题', subject: '数学', priority: 'high', est: 1, donePomos: 0, done: false },
@@ -973,7 +970,8 @@
           return {
             ...cloneObj(defaultState),
             ...parsed,
-            durations: { ...defaultState.durations, ...(parsed.durations || {}) }
+            durations: { ...defaultState.durations, ...(parsed.durations || {}) },
+            customSubjects: Array.isArray(parsed.customSubjects) ? parsed.customSubjects : []
           };
         } catch (e) {
           return cloneObj(defaultState);
@@ -1010,6 +1008,8 @@
       let holdTimer = null;
       let holdStartAt = 0;
       let unlockAnswer = 0;
+      let unlockStreak = 0;
+      const UNLOCK_REQUIRED = 2;
 
       try {
         const savedExtreme = localStorage.getItem('focus_extreme_mode');
@@ -1182,13 +1182,49 @@
         exitFullscreenSafe();
       }
 
-      function openUnlockChallenge() {
-        const a = Math.floor(Math.random() * 18) + 12;
-        const b = Math.floor(Math.random() * 15) + 7;
-        const c = Math.floor(Math.random() * 9) + 3;
-        unlockAnswer = a * 2 + b - c;
-        document.getElementById('unlock-math-question').textContent = `${a} × 2 + ${b} - ${c} = ?`;
+      function nextHardQuestion() {
+        const kind = Math.floor(Math.random() * 3);
+        let qText = '';
+        let ans = 0;
+        if (kind === 0) {
+          // Two-digit multiplication + mixed arithmetic: a * b - c + d * e
+          const a = Math.floor(Math.random() * 19) + 16; // 16..34
+          const b = Math.floor(Math.random() * 9) + 11;  // 11..19
+          const c = Math.floor(Math.random() * 70) + 45; // 45..114
+          const d = Math.floor(Math.random() * 8) + 6;   // 6..13
+          const e = Math.floor(Math.random() * 7) + 4;   // 4..10
+          ans = a * b - c + d * e;
+          qText = `${a} × ${b} - ${c} + ${d} × ${e} = ?`;
+        } else if (kind === 1) {
+          // Difference of squares + product: a² - b² + c × d
+          const a = Math.floor(Math.random() * 11) + 16; // 16..26
+          const b = Math.floor(Math.random() * 7) + 8;   // 8..14
+          const c = Math.floor(Math.random() * 9) + 11;  // 11..19
+          const d = Math.floor(Math.random() * 6) + 3;   // 3..8
+          ans = a * a - b * b + c * d;
+          qText = `${a}² - ${b}² + ${c} × ${d} = ?`;
+        } else {
+          // Linear equation with guaranteed integer root: (m1)x - k = (m2)x + r
+          const x = Math.floor(Math.random() * 18) + 11; // 11..28
+          const diff = Math.floor(Math.random() * 4) + 3; // 3..6
+          const m2 = Math.floor(Math.random() * 3) + 2;   // 2..4
+          const m1 = m2 + diff;
+          const k = Math.floor(Math.random() * 30) + 17;  // 17..46
+          const r = diff * x - k;
+          ans = x;
+          qText = r >= 0
+            ? `解方程：${m1}x - ${k} = ${m2}x + ${r}`
+            : `解方程：${m1}x - ${k} = ${m2}x - ${Math.abs(r)}`;
+        }
+        unlockAnswer = ans;
+        document.getElementById('unlock-math-question').textContent = qText;
         document.getElementById('unlock-math-input').value = '';
+        document.getElementById('unlock-streak-badge').textContent = `连对 ${unlockStreak} / ${UNLOCK_REQUIRED}`;
+      }
+
+      function openUnlockChallenge() {
+        unlockStreak = 0;
+        nextHardQuestion();
         document.getElementById('modal-unlock-challenge').classList.remove('hidden');
         setTimeout(() => document.getElementById('unlock-math-input').focus(), 80);
       }
@@ -1262,6 +1298,80 @@
         `).join('');
       }
 
+      function getAllSubjects() {
+        return [...BASE_SUBJECTS, ...state.customSubjects.filter(sub => sub && !BASE_SUBJECTS.includes(sub))];
+      }
+
+      function subjectBadgeClass(sub) {
+        if (sub === '数学') return 'badge-primary';
+        if (sub === '物理') return 'badge-emerald';
+        if (sub === '经济') return 'badge-amber';
+        if (sub === 'ICT') return 'badge-sky';
+        if (sub === '中文' || sub === '英文' || sub === '公社') return 'badge-rose';
+        return 'badge-muted';
+      }
+
+      function renderSubjects() {
+        const all = getAllSubjects();
+        const taskSel = document.getElementById('task-subject-input');
+        const noteSel = document.getElementById('note-subject-input');
+        const filterSel = document.getElementById('task-subject-filter');
+        const prevTask = taskSel.value || '数学';
+        const prevNote = noteSel.value || '数学';
+        const prevFilter = taskSubjectFilter || 'all';
+
+        const opts = all.map(sub => `<option value="${escapeHtml(sub)}">${escapeHtml(sub)}</option>`).join('');
+        taskSel.innerHTML = opts;
+        noteSel.innerHTML = opts;
+        filterSel.innerHTML = `<option value="all">全部学科</option>` + opts;
+
+        taskSel.value = all.includes(prevTask) ? prevTask : all[0];
+        noteSel.value = all.includes(prevNote) ? prevNote : all[0];
+        filterSel.value = (prevFilter === 'all' || all.includes(prevFilter)) ? prevFilter : 'all';
+        taskSubjectFilter = filterSel.value;
+
+        const chips = document.getElementById('custom-subject-chips');
+        if (!state.customSubjects.length) {
+          chips.innerHTML = `<span style="font-size:11px;color:var(--subtle)">还没添加自定义学科（例如：M1、社团、阅读、背单词），可在上方输入框随时添加。</span>`;
+        } else {
+          chips.innerHTML = state.customSubjects.map(sub => `
+            <span class="badge badge-muted" style="gap:5px;padding:3px 8px">
+              <span>${escapeHtml(sub)}</span>
+              <button type="button" data-del-subject="${escapeHtml(sub)}" title="移除学科" style="padding:0;font-size:11px;color:var(--subtle);line-height:1">✕</button>
+            </span>
+          `).join('');
+          chips.querySelectorAll('[data-del-subject]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const name = btn.dataset.delSubject;
+              state.customSubjects = state.customSubjects.filter(x => x !== name);
+              saveState();
+              renderSubjects();
+              showToast(`已移除自定义学科「${name}」`);
+            });
+          });
+        }
+      }
+
+      document.getElementById('btn-add-subject').addEventListener('click', () => {
+        const input = document.getElementById('custom-subject-input');
+        const name = input.value.trim();
+        if (!name) return showToast('请输入自定义学科名称');
+        if (getAllSubjects().includes(name)) return showToast('这个学科已经存在啦');
+        state.customSubjects.push(name);
+        input.value = '';
+        saveState();
+        renderSubjects();
+        document.getElementById('task-subject-input').value = name;
+        showToast(`已添加学科「${name}」并自动选中`);
+      });
+
+      document.getElementById('custom-subject-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          document.getElementById('btn-add-subject').click();
+        }
+      });
+
       // Tasks
       function renderTasks() {
         const list = document.getElementById('task-list');
@@ -1288,7 +1398,7 @@
               <div style="flex:1;min-width:0">
                 <div class="task-title ${t.done ? 'done' : ''}">${escapeHtml(t.title)}</div>
                 <div class="meta-row">
-                  <span class="badge badge-primary">${escapeHtml(t.subject)}</span>
+                  <span class="badge ${subjectBadgeClass(t.subject)}">${escapeHtml(t.subject)}</span>
                   ${pBadge}
                   <span style="font-size:11px;color:var(--subtle)">🍅 ${t.donePomos || 0}/${t.est || 1}</span>
                 </div>
@@ -1688,15 +1798,24 @@
         document.getElementById('modal-unlock-challenge').classList.add('hidden');
       });
       document.getElementById('btn-confirm-unlock').addEventListener('click', () => {
-        const val = Number(document.getElementById('unlock-math-input').value);
-        if (val !== unlockAnswer) {
-          showToast('算错啦，冷静一下继续专注吧！');
+        const raw = document.getElementById('unlock-math-input').value.trim();
+        const val = Number(raw);
+        if (raw === '' || Number.isNaN(val) || val !== unlockAnswer) {
+          unlockStreak = 0;
+          nextHardQuestion();
+          showToast('算错了！连对清零，已换一道新题');
+          return;
+        }
+        unlockStreak += 1;
+        if (unlockStreak < UNLOCK_REQUIRED) {
+          nextHardQuestion();
+          showToast(`第 ${unlockStreak} 题对了，再来最后 1 道硬核题！`);
           return;
         }
         clearInterval(timerInterval); timerInterval = null; timerRunning = false;
         exitLockdown();
         setTimerMode('work', true);
-        showToast('已提前解除锁定（本次未计入专注时长）');
+        showToast('已通过硬核验证并解除锁定（本次未计入时长）');
       });
 
       document.addEventListener('visibilitychange', () => {
@@ -1741,7 +1860,7 @@
         const d = new Date();
         const weeks = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
         document.getElementById('today-date-label').textContent = `${d.getMonth() + 1}月${d.getDate()}日 ${weeks[d.getDay()]} · HKDSE 中文卷 · 中四上数理`;
-        renderSoundButton(); renderStats(); renderFocusTaskOptions(); renderFocusLog();
+        renderSoundButton(); renderSubjects(); renderStats(); renderFocusTaskOptions(); renderFocusLog();
         setTimerMode('work', true); renderTasks(); renderFlashcards(); renderNotes(); renderFormulas(); renderQuiz(); restoreLockIfActive();
       }
       init();
