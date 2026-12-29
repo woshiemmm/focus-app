@@ -51,8 +51,18 @@
 
     /* Layout */
     .app-shell { min-height: 100vh; display: flex; flex-direction: column; }
-    .container { width: 100%; max-width: 1024px; margin: 0 auto; padding: 0 16px; }
+    .container { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 16px; }
     @media (min-width: 640px) { .container { padding: 0 24px; } }
+    @media (min-width: 1024px) { .container { padding: 0 32px; } }
+    .history-bars {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px;
+      align-items: end; height: 112px; padding-top: 12px;
+    }
+    .history-bar-col { display: flex; flex-direction: column; align-items: center; gap: 5px; height: 100%; justify-content: flex-end; }
+    .history-bar-fill { width: 100%; max-width: 30px; min-height: 4px; border-radius: 6px 6px 3px 3px; background: #c7d2fe; transition: height 0.3s ease; }
+    .history-bar-fill.today { background: var(--primary); }
+    .history-bar-val { font-size: 10px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .history-bar-lbl { font-size: 10px; color: var(--subtle); }
 
     /* Header */
     .header {
@@ -142,6 +152,7 @@
     /* Stats Strip */
     .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     @media (min-width: 640px) { .stats-grid { grid-template-columns: repeat(4, 1fr); gap: 12px; } }
+    @media (min-width: 1024px) { .stats-grid { grid-template-columns: repeat(5, 1fr); } }
     .stat-card {
       background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
       padding: 12px 14px; display: flex; align-items: center; gap: 10px; box-shadow: var(--shadow);
@@ -354,7 +365,7 @@
       text-transform: uppercase;
     }
     .lockdown-timer {
-      font-size: clamp(64px, 20vw, 136px); font-weight: 800; letter-spacing: -2px;
+      font-size: clamp(72px, 18vw, 172px); font-weight: 800; letter-spacing: -2px;
       font-variant-numeric: tabular-nums; line-height: 1; color: #0f172a;
     }
     .lockdown-sub {
@@ -446,6 +457,13 @@
           <div>
             <div class="stat-label">今日专注</div>
             <div class="stat-val"><span id="stat-focus-min">0</span><span class="stat-unit">分钟</span></div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:#f5f3ff;color:#7c3aed">🏆</div>
+          <div>
+            <div class="stat-label">累计总时长</div>
+            <div class="stat-val"><span id="stat-total-min">0</span><span class="stat-unit">分钟</span></div>
           </div>
         </div>
         <div class="stat-card">
@@ -550,6 +568,31 @@
           <p class="divider" style="font-size:12px;color:var(--muted);margin-bottom:0">
             建议每专注 25 分钟起身休息 5 分钟；完成 4 轮后安排一次长休息，帮助大脑巩固数理推理。
           </p>
+        </div>
+      </section>
+
+      <!-- Cumulative Study History Card (shown inside Focus view area) -->
+      <section id="view-history-panel" class="card stack" style="gap:14px">
+        <div class="row-between">
+          <div>
+            <h2 class="section-title">累计学习时长记录</h2>
+            <p class="sub-text">跨天永久保留，不会因隔天清零</p>
+          </div>
+          <div class="row" style="gap:8px;flex-wrap:wrap">
+            <span class="badge badge-primary" id="history-total-label">累计 0 分钟</span>
+            <span class="badge badge-emerald" id="history-rounds-label">共 0 轮</span>
+            <span class="badge badge-amber" id="history-streak-label">连续 0 天</span>
+          </div>
+        </div>
+        <div class="grid-2" style="gap:16px">
+          <div style="background:var(--surface-alt);border:1px solid var(--border);border-radius:12px;padding:12px">
+            <div style="font-size:12px;font-weight:600;color:var(--muted)">近 7 天专注时长（分钟）</div>
+            <div id="history-7day-chart" class="history-bars"></div>
+          </div>
+          <div style="background:var(--surface-alt);border:1px solid var(--border);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px">
+            <div style="font-size:12px;font-weight:600;color:var(--muted)">各学科累计时长</div>
+            <div id="history-subject-list" style="display:flex;flex-direction:column;gap:6px;max-height:130px;overflow-y:auto"></div>
+          </div>
         </div>
       </section>
 
@@ -792,18 +835,27 @@
 
   <!-- Modal: Data Backup -->
   <div id="modal-data" class="modal-backdrop hidden">
-    <div class="modal-card stack" style="gap:12px">
+    <div class="modal-card stack" style="gap:12px;max-width:460px;max-height:90vh;overflow-y:auto">
       <div class="row-between">
-        <h3 class="section-title">离线数据备份与管理</h3>
+        <h3 class="section-title">数据导出与导入（跨手机/平板同步）</h3>
         <button id="btn-close-data-modal" class="btn-icon">✕</button>
       </div>
-      <p class="sub-text" style="line-height:1.6">本应用为 <strong>100% 离线单文件版本</strong>，不加载任何外部网络资源，无网或飞行模式下也能流畅使用。所有学习记录保存在你的浏览器本地，可随时导出 JSON 备份。</p>
-      <div class="grid-2" style="grid-template-columns:1fr 1fr">
-        <button id="btn-export-data" class="btn-primary">导出 JSON 备份</button>
-        <label class="btn-ghost" style="height:38px;justify-content:center;cursor:pointer;font-size:13px">
-          <span>导入备份</span>
-          <input id="input-import-file" type="file" accept=".json" class="hidden" />
+      <div id="backup-summary" style="font-size:12px;color:var(--primary);background:var(--primary-soft);padding:8px 12px;border-radius:10px;font-weight:500"></div>
+      <p class="sub-text" style="line-height:1.55;margin:0">所有累计学习时长、任务、闪卡、错题与自定义学科都保存在本机。换设备（如手机→平板）时导出备份再导入即可。</p>
+      <div class="grid-2" style="grid-template-columns:1fr 1fr;gap:8px">
+        <button id="btn-export-data" class="btn-primary" style="font-size:12px">导出/分享备份文件</button>
+        <label class="btn-ghost" style="height:38px;justify-content:center;cursor:pointer;font-size:12px">
+          <span>选择 JSON 文件导入</span>
+          <input id="input-import-file" type="file" accept=".json,application/json,text/plain" class="hidden" />
         </label>
+      </div>
+      <div class="divider stack" style="gap:8px">
+        <div class="row-between">
+          <span style="font-size:12px;font-weight:600;color:var(--muted)">文本备份码（App 内最稳方式）</span>
+          <button type="button" id="btn-copy-backup" class="btn-soft" style="height:28px;font-size:11px">复制全部数据</button>
+        </div>
+        <textarea id="textarea-import-json" rows="4" placeholder="把从另一台设备复制的备份 JSON 粘贴到这里，然后点下方「从文本恢复」…"></textarea>
+        <button type="button" id="btn-import-text" class="btn-emerald" style="height:36px;font-size:12px">从粘贴的文本恢复数据</button>
       </div>
       <div class="divider row-between">
         <span style="font-size:12px;color:var(--subtle)">恢复初始演示数据</span>
@@ -941,6 +993,9 @@
         soundEnabled: true,
         durations: { work: 25, short: 5, long: 15 },
         customSubjects: [],
+        dailyHistory: {},
+        totalFocusMin: 0,
+        totalRounds: 0,
         sessions: [],
         tasks: [
           { id: 't1', title: '刷 5 道直线方程斜率与垂直条件题', subject: '数学', priority: 'high', est: 1, donePomos: 0, done: false },
@@ -971,7 +1026,10 @@
             ...cloneObj(defaultState),
             ...parsed,
             durations: { ...defaultState.durations, ...(parsed.durations || {}) },
-            customSubjects: Array.isArray(parsed.customSubjects) ? parsed.customSubjects : []
+            customSubjects: Array.isArray(parsed.customSubjects) ? parsed.customSubjects : [],
+            dailyHistory: (parsed.dailyHistory && typeof parsed.dailyHistory === 'object') ? parsed.dailyHistory : {},
+            totalFocusMin: Number(parsed.totalFocusMin) || 0,
+            totalRounds: Number(parsed.totalRounds) || 0
           };
         } catch (e) {
           return cloneObj(defaultState);
@@ -1064,13 +1122,96 @@
         document.getElementById('stat-tasks-done').textContent = state.tasks.filter(t => t.done).length;
         document.getElementById('stat-tasks-total').textContent = state.tasks.length;
         document.getElementById('stat-cards-reviewed').textContent = state.cardsReviewedToday;
+        document.getElementById('stat-total-min').textContent = Number(state.totalFocusMin) || 0;
         document.getElementById('stat-notes-count').textContent = state.notes.length;
+        renderHistory();
+      }
+
+      function formatDurationShort(mins) {
+        const m = Number(mins) || 0;
+        if (m < 60) return `${m} 分钟`;
+        const h = Math.floor(m / 60);
+        const rem = m % 60;
+        return rem > 0 ? `${h} 小时 ${rem} 分` : `${h} 小时`;
+      }
+
+      function dateOffsetKey(daysAgo) {
+        const d = new Date();
+        d.setDate(d.getDate() - daysAgo);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function renderHistory() {
+        const totalMin = Number(state.totalFocusMin) || 0;
+        const totalRounds = Number(state.totalRounds) || 0;
+
+        // Calculate consecutive streak ending today (or yesterday if today not started yet)
+        let streak = 0;
+        const startOffset = (state.dailyHistory[dateOffsetKey(0)]?.minutes || 0) > 0 ? 0 : 1;
+        for (let i = startOffset; i < 365; i++) {
+          const rec = state.dailyHistory[dateOffsetKey(i)];
+          if (rec && Number(rec.minutes) > 0) streak += 1;
+          else break;
+        }
+
+        document.getElementById('history-total-label').textContent = `累计 ${formatDurationShort(totalMin)}`;
+        document.getElementById('history-rounds-label').textContent = `共 ${totalRounds} 轮`;
+        document.getElementById('history-streak-label').textContent = `连续 ${streak} 天`;
+
+        // 7-day bar chart
+        const chart = document.getElementById('history-7day-chart');
+        const days = [];
+        for (let i = 6; i >= 0; i--) {
+          const key = dateOffsetKey(i);
+          const mins = Number(state.dailyHistory[key]?.minutes) || 0;
+          const lbl = i === 0 ? '今天' : key.slice(5);
+          days.push({ key, mins, lbl, isToday: i === 0 });
+        }
+        const maxMin = Math.max(25, ...days.map(d => d.mins));
+        chart.innerHTML = days.map(d => {
+          const hPct = Math.max(4, Math.round((d.mins / maxMin) * 74));
+          return `
+            <div class="history-bar-col">
+              <div class="history-bar-val">${d.mins > 0 ? d.mins : ''}</div>
+              <div class="history-bar-fill ${d.isToday ? 'today' : ''}" style="height:${d.mins > 0 ? hPct : 4}px"></div>
+              <div class="history-bar-lbl">${d.lbl}</div>
+            </div>
+          `;
+        }).join('');
+
+        // By-subject cumulative breakdown
+        const bySub = {};
+        Object.values(state.dailyHistory || {}).forEach(day => {
+          const map = day && day.bySubject ? day.bySubject : {};
+          Object.entries(map).forEach(([sub, val]) => {
+            bySub[sub] = (bySub[sub] || 0) + (Number(val) || 0);
+          });
+        });
+        const entries = Object.entries(bySub).sort((a, b) => b[1] - a[1]);
+        const subBox = document.getElementById('history-subject-list');
+        if (!entries.length) {
+          subBox.innerHTML = `<div style="font-size:12px;color:var(--subtle);padding:16px 0;text-align:center">完成第一轮专注后，这里会自动累计各学科时长</div>`;
+        } else {
+          const maxSub = Math.max(1, entries[0][1]);
+          subBox.innerHTML = entries.map(([sub, mins]) => `
+            <div style="display:flex;flex-direction:column;gap:3px">
+              <div class="row-between" style="font-size:12px">
+                <span class="badge ${subjectBadgeClass(sub)}">${escapeHtml(sub)}</span>
+                <span style="font-weight:600;color:var(--text);font-variant-numeric:tabular-nums">${formatDurationShort(mins)}</span>
+              </div>
+              <div class="progress-track" style="height:5px">
+                <div class="progress-fill" style="width:${Math.round((mins / maxSub) * 100)}%;background:var(--primary)"></div>
+              </div>
+            </div>
+          `).join('');
+        }
       }
 
       function switchTab(tab) {
         activeTab = tab;
         document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tab));
         document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('hidden', v.id !== `view-${tab}`));
+        document.getElementById('view-history-panel').classList.toggle('hidden', tab !== 'focus');
         if (tab === 'focus') renderFocusTaskOptions();
         if (tab === 'flashcards') { isCardFlipped = false; renderFlashcards(); }
         if (tab === 'formulas') renderFormulas();
@@ -1237,11 +1378,24 @@
           const taskObj = state.tasks.find(t => t.id === boundTaskId);
           if (taskObj) taskObj.donePomos = (taskObj.donePomos || 0) + 1;
           const now = new Date();
+          const todayKey = getTodayKey();
+          const subName = taskObj ? taskObj.subject : '自由专注';
+          state.totalFocusMin = (Number(state.totalFocusMin) || 0) + elapsedMin;
+          state.totalRounds = (Number(state.totalRounds) || 0) + 1;
+          if (!state.dailyHistory[todayKey]) {
+            state.dailyHistory[todayKey] = { minutes: 0, rounds: 0, bySubject: {} };
+          }
+          state.dailyHistory[todayKey].minutes = (Number(state.dailyHistory[todayKey].minutes) || 0) + elapsedMin;
+          state.dailyHistory[todayKey].rounds = (Number(state.dailyHistory[todayKey].rounds) || 0) + 1;
+          if (!state.dailyHistory[todayKey].bySubject) state.dailyHistory[todayKey].bySubject = {};
+          state.dailyHistory[todayKey].bySubject[subName] = (Number(state.dailyHistory[todayKey].bySubject[subName]) || 0) + elapsedMin;
+
           state.sessions.unshift({
             id: 's' + Date.now(),
             time: `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`,
             durationMin: elapsedMin,
             taskTitle: taskObj ? taskObj.title : '自由专注',
+            subject: subName,
             mode: 'work'
           });
           saveState(); renderStats(); renderFocusLog(); renderTasks();
@@ -1720,15 +1874,88 @@
       document.getElementById('btn-quiz-reset').addEventListener('click', () => { quizAnswers = {}; renderQuiz(); showToast('已清空作答，可重新自测'); });
 
       const dataModal = document.getElementById('modal-data');
-      document.getElementById('btn-data-modal').addEventListener('click', () => dataModal.classList.remove('hidden'));
+      function updateBackupSummary() {
+        document.getElementById('backup-summary').textContent =
+          `当前数据：累计 ${Number(state.totalFocusMin) || 0} 分钟（${Number(state.totalRounds) || 0} 轮）· ${state.tasks.length} 个任务 · ${state.cards.length} 张闪卡 · ${state.notes.length} 条笔记`;
+      }
+      function applyImportedObject(imp) {
+        if (!imp || !Array.isArray(imp.tasks) || !Array.isArray(imp.cards)) {
+          showToast('备份格式不正确，缺少任务或闪卡数据');
+          return false;
+        }
+        state = {
+          ...cloneObj(defaultState),
+          ...imp,
+          durations: { ...defaultState.durations, ...(imp.durations || {}) },
+          customSubjects: Array.isArray(imp.customSubjects) ? imp.customSubjects : [],
+          dailyHistory: (imp.dailyHistory && typeof imp.dailyHistory === 'object') ? imp.dailyHistory : {},
+          totalFocusMin: Number(imp.totalFocusMin) || 0,
+          totalRounds: Number(imp.totalRounds) || 0
+        };
+        saveState();
+        init();
+        dataModal.classList.add('hidden');
+        showToast('数据导入成功！');
+        return true;
+      }
+
+      document.getElementById('btn-data-modal').addEventListener('click', () => {
+        updateBackupSummary();
+        document.getElementById('textarea-import-json').value = '';
+        dataModal.classList.remove('hidden');
+      });
       document.getElementById('btn-close-data-modal').addEventListener('click', () => dataModal.classList.add('hidden'));
       dataModal.addEventListener('click', e => { if (e.target === dataModal) dataModal.classList.add('hidden'); });
       document.getElementById('btn-export-data').addEventListener('click', () => {
-        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a'); a.href = url; a.download = `研习助手备份_${getTodayKey()}.json`;
-        document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
-        showToast('备份已导出');
+        const jsonStr = JSON.stringify(state, null, 2);
+        const fname = `focus备份_${getTodayKey()}.json`;
+        // Use Android native Share Sheet inside APK for 100% reliable export
+        if (window.FocusNative && window.FocusNative.shareBackup) {
+          try {
+            window.FocusNative.shareBackup(jsonStr, fname);
+            showToast('已打开系统分享，可保存到文件或发给平板');
+            return;
+          } catch (e) {}
+        }
+        try {
+          const blob = new Blob([jsonStr], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a'); a.href = url; a.download = fname;
+          document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+          showToast('备份文件已导出');
+        } catch (e) {
+          showToast('请点下方「复制全部数据」进行备份');
+        }
+      });
+
+      document.getElementById('btn-copy-backup').addEventListener('click', async () => {
+        const jsonStr = JSON.stringify(state);
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(jsonStr);
+            showToast('备份码已复制！可直接粘贴到平板导入');
+            return;
+          }
+        } catch (e) {}
+        const ta = document.getElementById('textarea-import-json');
+        ta.value = jsonStr;
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('备份码已复制！');
+        } catch (e) {
+          showToast('请长按输入框全选复制');
+        }
+      });
+
+      document.getElementById('btn-import-text').addEventListener('click', () => {
+        const raw = document.getElementById('textarea-import-json').value.trim();
+        if (!raw) return showToast('请先粘贴备份 JSON 文本');
+        try {
+          applyImportedObject(JSON.parse(raw));
+        } catch (err) {
+          showToast('备份文本无法解析，请确认复制完整');
+        }
       });
       document.getElementById('input-import-file').addEventListener('change', e => {
         const f = e.target.files?.[0]; if (!f) return;
@@ -1736,9 +1963,7 @@
         r.onload = () => {
           try {
             const imp = JSON.parse(String(r.result));
-            if (imp && Array.isArray(imp.tasks) && Array.isArray(imp.cards)) {
-              state = { ...cloneObj(defaultState), ...imp }; saveState(); init(); dataModal.classList.add('hidden'); showToast('导入成功');
-            } else showToast('文件格式不匹配');
+            applyImportedObject(imp);
           } catch (err) { showToast('无法解析 JSON'); }
         };
         r.readAsText(f); e.target.value = '';

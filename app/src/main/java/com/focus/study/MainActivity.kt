@@ -1,6 +1,7 @@
 package com.focus.study
 
 import android.annotation.SuppressLint
+import android.content.Intent
 import android.os.Bundle
 import android.view.WindowManager
 import android.webkit.JavascriptInterface
@@ -103,6 +104,21 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun stopLockdown() {
             runOnUiThread { exitSystemLockdown() }
+        }
+
+        @JavascriptInterface
+        fun shareBackup(jsonContent: String, filename: String) {
+            runOnUiThread {
+                try {
+                    val intent = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_SUBJECT, filename)
+                        putExtra(Intent.EXTRA_TEXT, jsonContent)
+                    }
+                    startActivity(Intent.createChooser(intent, "导出 focus 备份到…"))
+                } catch (_: Exception) {
+                }
+            }
         }
     }
 }
