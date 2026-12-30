@@ -412,6 +412,63 @@
       box-shadow: 0 1px 2px rgba(0,0,0,0.2);
     }
     .switch-btn.on .switch-knob { transform: translateX(18px); }
+    /* iOS-style Scroll Wheel Time Picker */
+    .wheel-trigger-card {
+      width: 100%; max-width: 320px; margin-top: 10px;
+      padding: 10px 12px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--surface-alt);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      cursor: pointer; text-align: left;
+    }
+    .wheel-trigger-card:hover { border-color: #c7d2fe; background: #fafbff; }
+    .wheel-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; justify-content: center; }
+    .preset-pill {
+      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 500;
+      border: 1px solid var(--border); background: #fff; color: var(--muted);
+    }
+    .preset-pill:hover { border-color: var(--primary); color: var(--primary); }
+    .wheel-picker-wrap {
+      position: relative; display: flex; align-items: center; justify-content: center;
+      height: 200px; overflow: hidden; margin: 4px 0;
+      background: #f8fafc; border-radius: 16px; border: 1px solid #e2e8f0;
+      user-select: none; -webkit-user-select: none;
+    }
+    .wheel-highlight {
+      position: absolute; left: 14px; right: 14px; top: 50%; transform: translateY(-50%);
+      height: 40px; border-radius: 10px;
+      background: #ffffff; border: 1px solid #e2e8f0;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+      pointer-events: none; z-index: 1;
+    }
+    .wheel-fade-top, .wheel-fade-bottom {
+      position: absolute; left: 0; right: 0; height: 68px; pointer-events: none; z-index: 3;
+    }
+    .wheel-fade-top { top: 0; background: linear-gradient(to bottom, rgba(248,250,252,0.96) 15%, rgba(248,250,252,0)); }
+    .wheel-fade-bottom { bottom: 0; background: linear-gradient(to top, rgba(248,250,252,0.96) 15%, rgba(248,250,252,0)); }
+    .wheel-col-group {
+      position: relative; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 4px; width: 46%;
+    }
+    .wheel-col {
+      height: 200px; width: 72px; overflow-y: scroll;
+      scroll-snap-type: y mandatory; -webkit-overflow-scrolling: touch;
+      scrollbar-width: none; padding: 80px 0; text-align: center;
+    }
+    .wheel-col::-webkit-scrollbar { display: none; }
+    .wheel-item {
+      height: 40px; line-height: 40px; scroll-snap-align: center;
+      font-size: 20px; font-weight: 500; color: #94a3b8;
+      font-variant-numeric: tabular-nums; cursor: pointer;
+      transition: transform 0.14s ease, color 0.14s ease, font-weight 0.14s ease;
+    }
+    .wheel-item.active {
+      color: #0f172a; font-weight: 800; font-size: 24px; transform: scale(1.06);
+    }
+    .wheel-unit {
+      font-size: 13px; font-weight: 600; color: #475569; margin-left: 2px;
+      position: relative; z-index: 2; pointer-events: none;
+    }
+    .timer-digits.has-hours { font-size: 40px; }
+    @media (min-width: 640px) { .timer-digits.has-hours { font-size: 42px; } }
     .note-ref {
       margin-top: 8px; padding: 9px 11px; border-radius: 10px;
       background: var(--emerald-soft); border: 1px solid var(--emerald-border);
@@ -548,13 +605,26 @@
 
           <div class="divider" style="width:100%;max-width:320px">
             <div class="row-between" style="font-size:11px;color:var(--muted)">
-              <span>时长设置（分钟）</span>
-              <span>修改后自动重置</span>
+              <span>自定义专注时长</span>
+              <span>点击打开滚轮选择</span>
             </div>
-            <div class="dur-grid">
-              <label><span class="field-label">专注</span><input id="input-dur-work" type="number" min="1" max="120" value="25" style="text-align:center"/></label>
-              <label><span class="field-label">短休</span><input id="input-dur-short" type="number" min="1" max="60" value="5" style="text-align:center"/></label>
-              <label><span class="field-label">长休</span><input id="input-dur-long" type="number" min="1" max="60" value="15" style="text-align:center"/></label>
+            <button type="button" id="btn-open-wheel" class="wheel-trigger-card">
+              <div>
+                <div style="font-size:11px;color:var(--subtle)">当前专注时长</div>
+                <div id="work-dur-summary" style="font-size:16px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums">0 小时 25 分钟</div>
+              </div>
+              <span class="badge badge-primary">滚轮调节 ▾</span>
+            </button>
+            <div class="wheel-presets">
+              <button type="button" class="preset-pill" data-preset-min="25">25分钟</button>
+              <button type="button" class="preset-pill" data-preset-min="45">45分钟</button>
+              <button type="button" class="preset-pill" data-preset-min="60">1小时</button>
+              <button type="button" class="preset-pill" data-preset-min="90">1小时30分</button>
+              <button type="button" class="preset-pill" data-preset-min="120">2小时</button>
+            </div>
+            <div class="grid-2" style="grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
+              <label><span class="field-label">短休（分钟）</span><input id="input-dur-short" type="number" min="1" max="60" value="5" style="text-align:center"/></label>
+              <label><span class="field-label">长休（分钟）</span><input id="input-dur-long" type="number" min="1" max="90" value="15" style="text-align:center"/></label>
             </div>
           </div>
         </div>
@@ -932,6 +1002,31 @@
     </div>
   </div>
 
+  <!-- Modal: iOS-style Wheel Duration Picker -->
+  <div id="modal-wheel" class="modal-backdrop hidden" style="z-index:80">
+    <div class="modal-card stack" style="gap:12px;max-width:360px">
+      <div class="row-between">
+        <button type="button" id="btn-wheel-cancel" class="btn-ghost" style="border:none;color:var(--muted)">取消</button>
+        <h3 class="section-title">选择专注时长</h3>
+        <button type="button" id="btn-wheel-confirm" class="btn-ghost" style="border:none;color:var(--primary);font-weight:700">确定</button>
+      </div>
+      <div class="wheel-picker-wrap">
+        <div class="wheel-fade-top"></div>
+        <div class="wheel-highlight"></div>
+        <div class="wheel-col-group">
+          <div id="wheel-hours" class="wheel-col" aria-label="小时滚轮"></div>
+          <span class="wheel-unit">小时</span>
+        </div>
+        <div class="wheel-col-group">
+          <div id="wheel-minutes" class="wheel-col" aria-label="分钟滚轮"></div>
+          <span class="wheel-unit">分钟</span>
+        </div>
+        <div class="wheel-fade-bottom"></div>
+      </div>
+      <div id="wheel-live-preview" style="text-align:center;font-size:13px;font-weight:600;color:var(--primary);font-variant-numeric:tabular-nums">共 25 分钟</div>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div id="toast" class="toast hidden"></div>
 
@@ -1088,8 +1183,19 @@
       }
 
       function formatTime(sec) {
-        const m = Math.floor(sec / 60), s = sec % 60;
+        const total = Math.max(0, Math.floor(sec));
+        const h = Math.floor(total / 3600);
+        const m = Math.floor((total % 3600) / 60);
+        const s = total % 60;
+        if (h > 0) return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
         return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+
+      function formatWorkSummary(mins) {
+        const total = Math.max(1, Number(mins) || 25);
+        const h = Math.floor(total / 60);
+        const m = total % 60;
+        return `${h} 小时 ${m} 分钟`;
       }
 
       function playChime() {
@@ -1245,7 +1351,9 @@
 
       function renderTimerDisplay() {
         const txt = formatTime(timerRemaining);
-        document.getElementById('timer-display').textContent = txt;
+        const disp = document.getElementById('timer-display');
+        disp.textContent = txt;
+        disp.classList.toggle('has-hours', timerRemaining >= 3600);
         const ratio = timerTotal > 0 ? timerRemaining / timerTotal : 1;
         document.getElementById('timer-ring').setAttribute('stroke-dashoffset', String(RING_CIRCUMFERENCE * (1 - ratio)));
         document.getElementById('timer-toggle-label').textContent = timerRunning ? '暂停计时' : (timerRemaining < timerTotal ? '继续' : (timerMode === 'work' ? '开始专注' : '开始休息'));
@@ -1776,12 +1884,98 @@
       document.getElementById('btn-timer-reset').addEventListener('click', () => { setTimerMode(timerMode, true); showToast('计时器已重置'); });
       document.getElementById('btn-timer-skip').addEventListener('click', () => completeSession(true));
       document.getElementById('focus-task-select').addEventListener('change', e => boundTaskId = e.target.value);
-      ['work', 'short', 'long'].forEach(k => {
+      ['short', 'long'].forEach(k => {
         const el = document.getElementById(`input-dur-${k}`); el.value = state.durations[k];
         el.addEventListener('change', () => {
-          const v = Math.min(k === 'work' ? 120 : 60, Math.max(1, Number(el.value) || state.durations[k]));
+          const v = Math.min(k === 'long' ? 90 : 60, Math.max(1, Number(el.value) || state.durations[k]));
           el.value = v; state.durations[k] = v; saveState();
           if (timerMode === k) setTimerMode(k, true);
+        });
+      });
+
+      // iOS-style Wheel Picker Logic
+      const ITEM_H = 40;
+      let wheelHourVal = 0;
+      let wheelMinVal = 25;
+      const wheelModal = document.getElementById('modal-wheel');
+      const wheelHoursEl = document.getElementById('wheel-hours');
+      const wheelMinsEl = document.getElementById('wheel-minutes');
+
+      function buildWheel(container, maxVal, onChange) {
+        let html = '';
+        for (let i = 0; i <= maxVal; i++) {
+          html += `<div class="wheel-item" data-val="${i}">${String(i).padStart(2, '0')}</div>`;
+        }
+        container.innerHTML = html;
+        let rafId = null;
+        const updateActive = () => {
+          const idx = Math.max(0, Math.min(maxVal, Math.round(container.scrollTop / ITEM_H)));
+          container.querySelectorAll('.wheel-item').forEach((el, i) => {
+            el.classList.toggle('active', i === idx);
+          });
+          onChange(idx);
+        };
+        container.addEventListener('scroll', () => {
+          if (rafId) cancelAnimationFrame(rafId);
+          rafId = requestAnimationFrame(updateActive);
+        }, { passive: true });
+        container.querySelectorAll('.wheel-item').forEach(el => {
+          el.addEventListener('click', () => {
+            const val = Number(el.dataset.val);
+            container.scrollTo({ top: val * ITEM_H, behavior: 'smooth' });
+          });
+        });
+      }
+
+      function updateWheelPreview() {
+        const total = wheelHourVal * 60 + wheelMinVal;
+        const el = document.getElementById('wheel-live-preview');
+        el.textContent = total === 0
+          ? '至少选择 1 分钟'
+          : (wheelHourVal > 0 ? `共 ${wheelHourVal} 小时 ${wheelMinVal} 分钟（${total} 分钟）` : `共 ${wheelMinVal} 分钟`);
+      }
+
+      buildWheel(wheelHoursEl, 12, v => { wheelHourVal = v; updateWheelPreview(); });
+      buildWheel(wheelMinsEl, 59, v => { wheelMinVal = v; updateWheelPreview(); });
+
+      function applyWorkDuration(totalMin) {
+        const clamped = Math.max(1, Math.min(12 * 60 + 59, Number(totalMin) || 25));
+        state.durations.work = clamped;
+        saveState();
+        document.getElementById('work-dur-summary').textContent = formatWorkSummary(clamped);
+        if (timerMode === 'work' && !timerRunning) setTimerMode('work', true);
+      }
+
+      function openWheelModal() {
+        const cur = Math.max(1, Number(state.durations.work) || 25);
+        wheelHourVal = Math.min(12, Math.floor(cur / 60));
+        wheelMinVal = cur % 60;
+        wheelModal.classList.remove('hidden');
+        // Jump scroll positions immediately after layout becomes visible
+        requestAnimationFrame(() => {
+          wheelHoursEl.scrollTop = wheelHourVal * ITEM_H;
+          wheelMinsEl.scrollTop = wheelMinVal * ITEM_H;
+          wheelHoursEl.querySelectorAll('.wheel-item').forEach((el, i) => el.classList.toggle('active', i === wheelHourVal));
+          wheelMinsEl.querySelectorAll('.wheel-item').forEach((el, i) => el.classList.toggle('active', i === wheelMinVal));
+          updateWheelPreview();
+        });
+      }
+
+      document.getElementById('btn-open-wheel').addEventListener('click', openWheelModal);
+      document.getElementById('btn-wheel-cancel').addEventListener('click', () => wheelModal.classList.add('hidden'));
+      wheelModal.addEventListener('click', e => { if (e.target === wheelModal) wheelModal.classList.add('hidden'); });
+      document.getElementById('btn-wheel-confirm').addEventListener('click', () => {
+        let total = wheelHourVal * 60 + wheelMinVal;
+        if (total <= 0) { total = 1; showToast('不能为 0 分钟，已自动设为 1 分钟'); }
+        applyWorkDuration(total);
+        wheelModal.classList.add('hidden');
+        showToast(`专注时长已设为 ${formatWorkSummary(total)}`);
+      });
+      document.querySelectorAll('[data-preset-min]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const m = Number(btn.dataset.presetMin);
+          applyWorkDuration(m);
+          showToast(`已切换为 ${formatWorkSummary(m)}`);
         });
       });
 
@@ -2086,6 +2280,7 @@
         const weeks = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
         document.getElementById('today-date-label').textContent = `${d.getMonth() + 1}月${d.getDate()}日 ${weeks[d.getDay()]} · HKDSE 中文卷 · 中四上数理`;
         renderSoundButton(); renderSubjects(); renderStats(); renderFocusTaskOptions(); renderFocusLog();
+        document.getElementById('work-dur-summary').textContent = formatWorkSummary(state.durations.work);
         setTimerMode('work', true); renderTasks(); renderFlashcards(); renderNotes(); renderFormulas(); renderQuiz(); restoreLockIfActive();
       }
       init();
