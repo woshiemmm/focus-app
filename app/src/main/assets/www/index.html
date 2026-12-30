@@ -413,20 +413,15 @@
     }
     .switch-btn.on .switch-knob { transform: translateX(18px); }
     /* iOS-style Scroll Wheel Time Picker */
-    .wheel-trigger-card {
-      width: 100%; max-width: 320px; margin-top: 10px;
-      padding: 10px 12px; border-radius: 12px;
-      border: 1px solid var(--border); background: var(--surface-alt);
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      cursor: pointer; text-align: left;
+    .dur-wheel-btn {
+      width: 100%; padding: 10px 6px; border-radius: 11px;
+      border: 1px solid #d7dee9; background: #fff;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      cursor: pointer; transition: border-color 0.15s ease, background 0.15s ease;
     }
-    .wheel-trigger-card:hover { border-color: #c7d2fe; background: #fafbff; }
-    .wheel-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; justify-content: center; }
-    .preset-pill {
-      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 500;
-      border: 1px solid var(--border); background: #fff; color: var(--muted);
-    }
-    .preset-pill:hover { border-color: var(--primary); color: var(--primary); }
+    .dur-wheel-btn:hover { border-color: var(--primary); background: #fafbff; }
+    .dur-wheel-val { font-size: 13px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .dur-wheel-hint { font-size: 10px; color: var(--primary); }
     .wheel-picker-wrap {
       position: relative; display: flex; align-items: center; justify-content: center;
       height: 200px; overflow: hidden; margin: 4px 0;
@@ -605,26 +600,28 @@
 
           <div class="divider" style="width:100%;max-width:320px">
             <div class="row-between" style="font-size:11px;color:var(--muted)">
-              <span>自定义专注时长</span>
-              <span>点击打开滚轮选择</span>
+              <span>时长设置</span>
+              <span>点击修改</span>
             </div>
-            <button type="button" id="btn-open-wheel" class="wheel-trigger-card">
+            <div class="dur-grid">
               <div>
-                <div style="font-size:11px;color:var(--subtle)">当前专注时长</div>
-                <div id="work-dur-summary" style="font-size:16px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums">0 小时 25 分钟</div>
+                <span class="field-label">专注</span>
+                <button type="button" data-wheel-target="work" class="dur-wheel-btn">
+                  <span id="dur-label-work" class="dur-wheel-val">25分</span>
+                  </button>
               </div>
-              <span class="badge badge-primary">滚轮调节 ▾</span>
-            </button>
-            <div class="wheel-presets">
-              <button type="button" class="preset-pill" data-preset-min="25">25分钟</button>
-              <button type="button" class="preset-pill" data-preset-min="45">45分钟</button>
-              <button type="button" class="preset-pill" data-preset-min="60">1小时</button>
-              <button type="button" class="preset-pill" data-preset-min="90">1小时30分</button>
-              <button type="button" class="preset-pill" data-preset-min="120">2小时</button>
-            </div>
-            <div class="grid-2" style="grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
-              <label><span class="field-label">短休（分钟）</span><input id="input-dur-short" type="number" min="1" max="60" value="5" style="text-align:center"/></label>
-              <label><span class="field-label">长休（分钟）</span><input id="input-dur-long" type="number" min="1" max="90" value="15" style="text-align:center"/></label>
+              <div>
+                <span class="field-label">短休</span>
+                <button type="button" data-wheel-target="short" class="dur-wheel-btn">
+                  <span id="dur-label-short" class="dur-wheel-val">5分</span>
+                  </button>
+              </div>
+              <div>
+                <span class="field-label">长休</span>
+                <button type="button" data-wheel-target="long" class="dur-wheel-btn">
+                  <span id="dur-label-long" class="dur-wheel-val">15分</span>
+                  </button>
+              </div>
             </div>
           </div>
         </div>
@@ -1007,18 +1004,18 @@
     <div class="modal-card stack" style="gap:12px;max-width:360px">
       <div class="row-between">
         <button type="button" id="btn-wheel-cancel" class="btn-ghost" style="border:none;color:var(--muted)">取消</button>
-        <h3 class="section-title">选择专注时长</h3>
+        <h3 class="section-title" id="wheel-modal-title">选择专注时长</h3>
         <button type="button" id="btn-wheel-confirm" class="btn-ghost" style="border:none;color:var(--primary);font-weight:700">确定</button>
       </div>
       <div class="wheel-picker-wrap">
         <div class="wheel-fade-top"></div>
         <div class="wheel-highlight"></div>
         <div class="wheel-col-group">
-          <div id="wheel-hours" class="wheel-col" aria-label="小时滚轮"></div>
+          <div id="wheel-hours" class="wheel-col" aria-label="小时"></div>
           <span class="wheel-unit">小时</span>
         </div>
         <div class="wheel-col-group">
-          <div id="wheel-minutes" class="wheel-col" aria-label="分钟滚轮"></div>
+          <div id="wheel-minutes" class="wheel-col" aria-label="分钟"></div>
           <span class="wheel-unit">分钟</span>
         </div>
         <div class="wheel-fade-bottom"></div>
@@ -1141,6 +1138,7 @@
       let timerRunning = false;
       let timerTotal = state.durations.work * 60;
       let timerRemaining = timerTotal;
+      let timerEndAt = 0;
       let timerInterval = null;
       let boundTaskId = '';
       let taskFilter = 'all';
@@ -1517,23 +1515,22 @@
       function toggleTimer() {
         if (timerRunning) {
           if (lockdownActive) return;
+          timerRemaining = Math.max(0, Math.ceil((timerEndAt - Date.now()) / 1000));
           clearInterval(timerInterval); timerInterval = null; timerRunning = false; renderTimerDisplay(); return;
         }
         timerRunning = true;
+        timerEndAt = Date.now() + timerRemaining * 1000;
         if (timerMode === 'work' && extremeMode) enterLockdown();
         else renderTimerDisplay();
         timerInterval = setInterval(() => {
-          if (lockdownActive) {
-            const left = Math.max(0, Math.ceil((lockdownEndAt - Date.now()) / 1000));
+          const refEnd = lockdownActive ? lockdownEndAt : timerEndAt;
+          const left = Math.max(0, Math.ceil((refEnd - Date.now()) / 1000));
+          if (left !== timerRemaining) {
             timerRemaining = left;
             renderTimerDisplay();
-            if (left <= 0) completeSession(false);
-          } else if (timerRemaining > 0) {
-            timerRemaining -= 1; renderTimerDisplay();
-          } else {
-            completeSession(false);
           }
-        }, 500);
+          if (left <= 0) completeSession(false);
+        }, 250);
       }
 
       function renderFocusTaskOptions() {
@@ -1884,22 +1881,30 @@
       document.getElementById('btn-timer-reset').addEventListener('click', () => { setTimerMode(timerMode, true); showToast('计时器已重置'); });
       document.getElementById('btn-timer-skip').addEventListener('click', () => completeSession(true));
       document.getElementById('focus-task-select').addEventListener('change', e => boundTaskId = e.target.value);
-      ['short', 'long'].forEach(k => {
-        const el = document.getElementById(`input-dur-${k}`); el.value = state.durations[k];
-        el.addEventListener('change', () => {
-          const v = Math.min(k === 'long' ? 90 : 60, Math.max(1, Number(el.value) || state.durations[k]));
-          el.value = v; state.durations[k] = v; saveState();
-          if (timerMode === k) setTimerMode(k, true);
-        });
-      });
-
-      // iOS-style Wheel Picker Logic
+      // Unified iOS-style Wheel Picker for work / short / long durations
       const ITEM_H = 40;
+      let wheelTarget = 'work';
       let wheelHourVal = 0;
       let wheelMinVal = 25;
       const wheelModal = document.getElementById('modal-wheel');
       const wheelHoursEl = document.getElementById('wheel-hours');
       const wheelMinsEl = document.getElementById('wheel-minutes');
+
+      function formatCompactDur(mins) {
+        const total = Math.max(1, Number(mins) || 1);
+        const h = Math.floor(total / 60);
+        const m = total % 60;
+        if (h === 0) return `${m}分`;
+        if (m === 0) return `${h}时`;
+        return `${h}时${m}分`;
+      }
+
+      function renderDurationLabels() {
+        ['work', 'short', 'long'].forEach(k => {
+          const el = document.getElementById(`dur-label-${k}`);
+          if (el) el.textContent = formatCompactDur(state.durations[k]);
+        });
+      }
 
       function buildWheel(container, maxVal, onChange) {
         let html = '';
@@ -1938,20 +1943,14 @@
       buildWheel(wheelHoursEl, 12, v => { wheelHourVal = v; updateWheelPreview(); });
       buildWheel(wheelMinsEl, 59, v => { wheelMinVal = v; updateWheelPreview(); });
 
-      function applyWorkDuration(totalMin) {
-        const clamped = Math.max(1, Math.min(12 * 60 + 59, Number(totalMin) || 25));
-        state.durations.work = clamped;
-        saveState();
-        document.getElementById('work-dur-summary').textContent = formatWorkSummary(clamped);
-        if (timerMode === 'work' && !timerRunning) setTimerMode('work', true);
-      }
-
-      function openWheelModal() {
-        const cur = Math.max(1, Number(state.durations.work) || 25);
+      function openWheelModal(target) {
+        wheelTarget = target;
+        const titleMap = { work: '选择专注时长', short: '选择短休时长', long: '选择长休时长' };
+        document.getElementById('wheel-modal-title').textContent = titleMap[target] || '选择时长';
+        const cur = Math.max(1, Number(state.durations[target]) || 25);
         wheelHourVal = Math.min(12, Math.floor(cur / 60));
         wheelMinVal = cur % 60;
         wheelModal.classList.remove('hidden');
-        // Jump scroll positions immediately after layout becomes visible
         requestAnimationFrame(() => {
           wheelHoursEl.scrollTop = wheelHourVal * ITEM_H;
           wheelMinsEl.scrollTop = wheelMinVal * ITEM_H;
@@ -1961,22 +1960,21 @@
         });
       }
 
-      document.getElementById('btn-open-wheel').addEventListener('click', openWheelModal);
+      document.querySelectorAll('[data-wheel-target]').forEach(btn => {
+        btn.addEventListener('click', () => openWheelModal(btn.dataset.wheelTarget));
+      });
       document.getElementById('btn-wheel-cancel').addEventListener('click', () => wheelModal.classList.add('hidden'));
       wheelModal.addEventListener('click', e => { if (e.target === wheelModal) wheelModal.classList.add('hidden'); });
       document.getElementById('btn-wheel-confirm').addEventListener('click', () => {
         let total = wheelHourVal * 60 + wheelMinVal;
         if (total <= 0) { total = 1; showToast('不能为 0 分钟，已自动设为 1 分钟'); }
-        applyWorkDuration(total);
+        state.durations[wheelTarget] = total;
+        saveState();
+        renderDurationLabels();
+        if (timerMode === wheelTarget && !timerRunning) setTimerMode(wheelTarget, true);
         wheelModal.classList.add('hidden');
-        showToast(`专注时长已设为 ${formatWorkSummary(total)}`);
-      });
-      document.querySelectorAll('[data-preset-min]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const m = Number(btn.dataset.presetMin);
-          applyWorkDuration(m);
-          showToast(`已切换为 ${formatWorkSummary(m)}`);
-        });
+        const nameMap = { work: '专注', short: '短休', long: '长休' };
+        showToast(`${nameMap[wheelTarget]}时长已设为 ${formatWorkSummary(total)}`);
       });
 
       document.getElementById('task-form').addEventListener('submit', e => {
@@ -2280,7 +2278,7 @@
         const weeks = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
         document.getElementById('today-date-label').textContent = `${d.getMonth() + 1}月${d.getDate()}日 ${weeks[d.getDay()]} · HKDSE 中文卷 · 中四上数理`;
         renderSoundButton(); renderSubjects(); renderStats(); renderFocusTaskOptions(); renderFocusLog();
-        document.getElementById('work-dur-summary').textContent = formatWorkSummary(state.durations.work);
+        renderDurationLabels();
         setTimerMode('work', true); renderTasks(); renderFlashcards(); renderNotes(); renderFormulas(); renderQuiz(); restoreLockIfActive();
       }
       init();
